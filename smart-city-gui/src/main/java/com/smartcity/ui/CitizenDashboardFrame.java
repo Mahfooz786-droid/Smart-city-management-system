@@ -21,10 +21,10 @@ public class CitizenDashboardFrame extends JFrame {
     private final int citizenId;
     private final String citizenName;
 
-    private final JButton navComplaints = UITheme.sidebarButton("My Complaints", "\u26A1");
-    private final JButton navServices   = UITheme.sidebarButton("City Services", "\u2605");
-    private final JButton navFeedback   = UITheme.sidebarButton("Give Feedback", "\u2706");
-    private final JButton navLogout      = UITheme.sidebarButton("Logout", "\u2192");
+    private final UITheme.NavButton navComplaints = UITheme.sidebarButton("My Complaints", ">");
+    private final UITheme.NavButton navServices   = UITheme.sidebarButton("City Services", "#");
+    private final UITheme.NavButton navFeedback   = UITheme.sidebarButton("Give Feedback", "+");
+    private final UITheme.NavButton navLogout     = UITheme.sidebarButton("Logout", "\u2192");
 
     private final JLabel kpiComplaints = new JLabel("--");
     private final JLabel kpiServices    = new JLabel("--");
@@ -125,6 +125,8 @@ public class CitizenDashboardFrame extends JFrame {
         JPanel titles = new JPanel(new GridLayout(2, 1, 0, 2)); titles.setOpaque(false);
         titles.add(title); titles.add(subtitle);
         topBar.add(titles, BorderLayout.CENTER);
+        topBar.add(UITheme.windowControls(this), BorderLayout.EAST);
+        UITheme.enableWindowDrag(this, topBar);
         main.add(topBar, BorderLayout.NORTH);
 
         JPanel contentHost = new JPanel(new BorderLayout());
@@ -346,13 +348,8 @@ public class CitizenDashboardFrame extends JFrame {
     // ===================================================================
     // HELPERS
     // ===================================================================
-    private void setActiveNav(JButton active) {
-        for (JButton b : new JButton[]{navComplaints, navServices, navFeedback, navLogout}) {
-            try {
-                b.getClass().getMethod("setActive", boolean.class)
-                 .invoke(b, b == active);
-            } catch (Exception ignore) {}
-        }
+    private void setActiveNav(UITheme.NavButton active) {
+        UITheme.setActiveNav(active, navComplaints, navServices, navFeedback, navLogout);
     }
 
     private void showDbError(Exception ex, String op) {

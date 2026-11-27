@@ -30,6 +30,9 @@ public class LoginServlet extends HttpServlet {
 
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        SessionUtil.moveFlashToRequest(req);
+        String selectedRole = "citizen".equals(req.getParameter("role")) ? "citizen" : "admin";
+        req.setAttribute("selectedRole", selectedRole);
         req.setAttribute("csrfToken", CSRFUtil.issue(req));
         req.getRequestDispatcher("/WEB-INF/jsp/login.jsp").forward(req, resp);
     }
@@ -61,6 +64,7 @@ public class LoginServlet extends HttpServlet {
             resp.sendRedirect(target);
         } catch (AuthenticationException | ValidationException ex) {
             req.setAttribute("error", ex.getMessage());
+            req.setAttribute("selectedRole", "citizen".equals(role) ? "citizen" : "admin");
             req.setAttribute("csrfToken", CSRFUtil.issue(req));
             req.getRequestDispatcher("/WEB-INF/jsp/login.jsp").forward(req, resp);
         }

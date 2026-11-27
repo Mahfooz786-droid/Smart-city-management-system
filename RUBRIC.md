@@ -138,8 +138,8 @@ This document maps every requirement from both college marking rubrics to the ac
 
 | Requirement | Source files | Methods | Test evidence |
 |---|---|---|---|
-| Genuine Java Servlets (NOT React or Next.js API routes) | `web/controller/LoginServlet`, `LogoutServlet`, `CitizensServlet`, `ComplaintsServlet`, `ComplaintStatusServlet`, `ServicesServlet`, `FeedbackServlet` (7 servlets total) — each extends `jakarta.servlet.http.HttpServlet` and overrides `doGet` / `doPost` | N/A | `LoginServletTest` (3 tests) — uses Mockito to verify GET renders the JSP, POST authenticates and redirects, failed POST re-renders with error |
-| JSP for view rendering (not raw HTML in servlets) | `webapp/WEB-INF/jsp/login.jsp`, `citizens.jsp`, `complaints.jsp`, `services.jsp`, `feedback-form.jsp`, `feedback-list.jsp`, `error.jsp` (7 JSPs) | N/A | Servlets forward to JSPs via `req.getRequestDispatcher("/WEB-INF/jsp/...").forward(req, resp)` — see e.g. `LoginServlet.doGet` |
+| Genuine Java Servlets (NOT React or Next.js API routes) | `web/controller/LoginServlet`, `RegisterServlet`, `LogoutServlet`, `CitizensServlet`, `ComplaintsServlet`, `ComplaintStatusServlet`, `ServicesServlet`, `FeedbackServlet` (8 servlets total) — each extends `jakarta.servlet.http.HttpServlet` and overrides `doGet` / `doPost` | N/A | `LoginServletTest` (3 tests), `ServletsAuthorizationTest` (6 tests) |
+| JSP for view rendering (not raw HTML in servlets) | `webapp/WEB-INF/jsp/login.jsp`, `register.jsp`, `citizens.jsp`, `complaints.jsp`, `services.jsp`, `feedback-form.jsp`, `feedback-list.jsp`, `error.jsp`, `fragments/sidebar.jspf` | N/A | Servlets forward to JSPs via `req.getRequestDispatcher("/WEB-INF/jsp/...").forward(req, resp)` |
 | HTML + CSS for the presentation layer | `webapp/css/style.css` (one stylesheet, navy/teal/coral palette) + HTML5 structure in each JSP | N/A | JSPs link `<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">` |
 | Apache Tomcat as the deployment target | `web.xml` uses the Jakarta Servlet 6.0 web-app schema (`https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd`) which requires Tomcat 10.1+ | N/A | The `pom.xml` declares `jakarta.servlet-api` 6.1.0 as `provided` scope, indicating the runtime (Tomcat) supplies the API |
 | Servlet routes for login, citizens, complaints, and city services | See section 11 of README for the full route table | `LoginServlet` (/login), `CitizensServlet` (/citizens), `ComplaintsServlet` (/complaints + /complaints/status), `ServicesServlet` (/services), `FeedbackServlet` (/feedback), `LogoutServlet` (/logout) | `web.xml` declares every servlet-mapping |
@@ -172,8 +172,8 @@ This document maps every requirement from both college marking rubrics to the ac
 |---|---|
 | Maven multi-module with parent + module POMs | `pom.xml` (root parent), `smart-city-core/pom.xml`, `smart-city-gui/pom.xml`, `smart-city-web/pom.xml` |
 | JDK 17 or 21 + Tomcat 10.1 + Jakarta Servlet 6 | JDK 21, Tomcat 10.1 (target), Jakarta Servlet 6.1 |
-| Maven build verified by `mvn clean test` | **53 tests, 0 failures, 0 errors, 0 skipped** — full log preserved; output above |
-| Maven build verified by `mvn package` | **BUILD SUCCESS** — 4 artifacts produced: `smart-city-core-1.0.0.jar`, `smart-city-gui.jar` (executable shaded JAR), `smart-city-web.war`, `original-smart-city-gui.jar` (intermediate) |
+| Maven build verified by `mvn clean test` | **59 tests (46 core + 13 web), 0 failures, 0 errors, 0 skipped** |
+| Maven build verified by `mvn clean package` | **BUILD SUCCESS** — artifacts produced: `smart-city-core-1.0.0.jar`, `smart-city-gui.jar` (executable shaded JAR), `smart-city-web.war` |
 | GUI packaged as executable JAR with runtime deps | `smart-city-gui.jar` (5.4 MB) — manifest declares `Main-Class: com.smartcity.ui.Main`; bundles FlatLaf + MySQL Connector + BCrypt + smart-city-core |
 | Web packaged as deployable WAR | `smart-city-web.war` (7.5 MB) — bundles JSTL + BCrypt + MySQL Connector + smart-city-core; Servlet API is `provided` (supplied by Tomcat at runtime) |
 | Servlet API marked `provided` | `smart-city-web/pom.xml` declares `jakarta.servlet-api` with `<scope>provided</scope>` inherited from root dependencyManagement |
@@ -185,7 +185,7 @@ This document maps every requirement from both college marking rubrics to the ac
 | Tests for concurrent complaint processing | `ComplaintProcessingConcurrencyTest` (2 tests, 100 concurrent + 50-instance test) |
 | Tests for invalid IDs + invalid input | `ValidatorTest.rejectsNonPositiveId`, `JdbcCitizenRepositoryTest.deleteById_throwsWhenMissing`, `JdbcComplaintRepositoryTest.updateStatus_throwsWhenComplaintMissing`, `ComplaintServiceTest.registerComplaint_rejectsBlankSubject` |
 | Tests for error handling when DB is unavailable | `DatabaseConfig.openConnection` throws `DatabaseException` when `DriverManager.getConnection` fails; the service-layer tests indirectly exercise this path when the test DB URL is unreachable |
-| Tests for servlet request handling + authorization | `LoginServletTest` (3 tests — GET, POST success, POST failure), `CSRFUtilTest` (4 tests) |
+| Tests for servlet request handling + authorization | `LoginServletTest` (3 tests), `ServletsAuthorizationTest` (6 tests), `CSRFUtilTest` (4 tests) |
 | Basic tests don't require real production DB | All DAO tests extend `AbstractDaoTest` which uses H2 in MySQL mode. `mvn clean test` runs successfully in an environment with NO MySQL installed. |
 | Clear separation between automated + manual tests | Automated: all tests under `src/test/java/`. Manual: documented in README "12. Screenshots" (GUI render via Xvfb) and "10. Deploying the Java web application to Tomcat" (web deploy to local Tomcat) |
 | README updated to match final repo structure | `README.md` contains the full final folder structure (section "Final Folder Structure") |

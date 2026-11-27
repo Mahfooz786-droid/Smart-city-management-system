@@ -1,13 +1,18 @@
 package com.smartcity.service;
 
+import com.smartcity.concurrency.ComplaintProcessing;
+import com.smartcity.concurrency.ComplaintProcessingExecutor;
 import com.smartcity.exception.AuthorizationException;
 import com.smartcity.exception.NotFoundException;
-import com.smartcity.exception.ValidationException;
 import com.smartcity.interfaces.ComplaintRepository;
 import com.smartcity.model.Complaint;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Service-layer CRUD for {@link Complaint}.
@@ -73,5 +78,52 @@ public class ComplaintService {
         }
         Validator.requirePositiveId(complaintId, "Complaint ID");
         complaints.updateStatus(complaintId, newStatus);
+    }
+
+    /**
+     * Aggregates complaint counts by {@link Complaint.Status} using an {@link EnumMap}.
+     * Guarantees every status key is present with a non-null count.
+     */
+    public Map<Complaint.Status, Long> summarizeByStatus(List<Complaint> list) {
+        Map<Complaint.Status, Long> summary = new EnumMap<>(Complaint.Status.class);
+        for (Complaint.Status s : Complaint.Status.values()) {
+            summary.put(s, 0L);
+        }
+        if (list != null) {
+            for (Complaint c : list) {
+                if (c.getStatus() != null) {
+                    summary.merge(c.getStatus(), 1L, Long::sum);
+                }
+            }
+        }
+        return summary;
+    }
+
+    /**
+     * Dispatches all currently {@link Complaint.Status#PENDING} complaints through
+     * the thread-safe {@link ComplaintProcessingExecutor} for parallel triage.
+     *
+     * @return the number of pending complaints processed
+     */
+    public int dispatchPendingTriage(ComplaintProcessingExecutor executor, boolean isAdmin) {
+        if (!isAdmin) {
+            throw new AuthorizationException("Only administrators may run batch complaint triage.");
+        }
+        Objects.requireNonNull(executor, "executor must not be null");
+        List<ComplaintProcessing> tasks = new ArrayList<>();
+        for (Complaint c : complaints.findAll()) {
+            if (c.getStatus() == Complaint.Status.PENDING) {
+                tasks.add(new ComplaintProcessing("#" + c.getId() + " - " + c.getSubject()));
+            }
+        }
+        if (tasks.isEmpty()) {
+            return 0;
+        }
+        try {
+            executor.processAll(tasks, 10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return tasks.size();
     }
 }

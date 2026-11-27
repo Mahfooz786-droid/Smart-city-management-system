@@ -1,5 +1,6 @@
 package com.smartcity.ui;
 
+import com.smartcity.concurrency.ComplaintProcessingExecutor;
 import com.smartcity.exception.SmartCityException;
 import com.smartcity.model.Citizen;
 import com.smartcity.model.CityService;
@@ -26,10 +27,11 @@ import java.util.List;
  */
 public class DashboardFrame extends JFrame {
 
-    private final JButton navCitizens   = UITheme.sidebarButton("Citizens", "\u25D4");
-    private final JButton navComplaints = UITheme.sidebarButton("Complaints", "\u26A1");
-    private final JButton navFeedback   = UITheme.sidebarButton("Feedback", "\u2605");
-    private final JButton navExit       = UITheme.sidebarButton("Logout", "\u23FB");
+    private final UITheme.NavButton navCitizens   = UITheme.sidebarButton("Citizens", "\u25CF");
+    private final UITheme.NavButton navComplaints = UITheme.sidebarButton("Complaints", ">");
+    private final UITheme.NavButton navFeedback   = UITheme.sidebarButton("Feedback", "+");
+    private final UITheme.NavButton navServices   = UITheme.sidebarButton("City Services", "#");
+    private final UITheme.NavButton navExit       = UITheme.sidebarButton("Logout", "\u2192");
 
     private final JLabel kpiCitizens   = new JLabel("--");
     private final JLabel kpiComplaints = new JLabel("--");
@@ -52,6 +54,7 @@ public class DashboardFrame extends JFrame {
         navCitizens.addActionListener(e -> showCitizensView());
         navComplaints.addActionListener(e -> showComplaintsView());
         navFeedback.addActionListener(e -> showFeedbackView());
+        navServices.addActionListener(e -> showServicesView());
         navExit.addActionListener(e -> { dispose(); new LoginFrame().setVisible(true); });
 
         showCitizensView();
@@ -85,6 +88,7 @@ public class DashboardFrame extends JFrame {
         nav.add(navCitizens);
         nav.add(navComplaints);
         nav.add(navFeedback);
+        nav.add(navServices);
         nav.add(Box.createVerticalStrut(20));
         nav.add(navExit);
         sidebar.add(nav, BorderLayout.CENTER);
@@ -118,6 +122,8 @@ public class DashboardFrame extends JFrame {
         JPanel titles = new JPanel(new GridLayout(2, 1, 0, 2)); titles.setOpaque(false);
         titles.add(title); titles.add(subtitle);
         topBar.add(titles, BorderLayout.CENTER);
+        topBar.add(UITheme.windowControls(this), BorderLayout.EAST);
+        UITheme.enableWindowDrag(this, topBar);
         main.add(topBar, BorderLayout.NORTH);
 
         JPanel contentHost = new JPanel(new BorderLayout());
@@ -174,7 +180,7 @@ public class DashboardFrame extends JFrame {
         view.add(UITheme.styledTable(table), BorderLayout.CENTER);
 
         add.addActionListener(e -> showAddCitizenDialog(model));
-        update.addActionListener(e -> showUpdateCitizenDialog(model));
+        update.addActionListener(e -> showUpdateCitizenDialog(model, table));
         delete.addActionListener(e -> showDeleteCitizenDialog(model, table));
         refresh.addActionListener(e -> loadCitizens(model));
 
@@ -232,15 +238,23 @@ public class DashboardFrame extends JFrame {
         }
     }
 
-    private void showUpdateCitizenDialog(DefaultTableModel model) {
-        String idInput = JOptionPane.showInputDialog(this, "Enter Citizen ID:");
+    private void showUpdateCitizenDialog(DefaultTableModel model, JTable table) {
+        int row = table.getSelectedRow();
+        String defaultId = row >= 0 ? String.valueOf(model.getValueAt(row, 0)) : "";
+        String idInput = JOptionPane.showInputDialog(this, "Enter Citizen ID:", defaultId);
         if (idInput == null) return;
         try {
-            int id = Integer.parseInt(idInput);
+            int id = Integer.parseInt(idInput.trim());
             JTextField name = UITheme.modernTextField("New name");
             JTextField email = UITheme.modernTextField("New email");
             JTextField phone = UITheme.modernTextField("New phone");
             JTextField address = UITheme.modernTextField("New address");
+            if (row >= 0 && String.valueOf(model.getValueAt(row, 0)).equals(String.valueOf(id))) {
+                name.setText(String.valueOf(model.getValueAt(row, 1)));
+                email.setText(String.valueOf(model.getValueAt(row, 2)));
+                phone.setText(String.valueOf(model.getValueAt(row, 3)));
+                address.setText(String.valueOf(model.getValueAt(row, 4)));
+            }
             Object[] fields = {"New Name:", name, "New Email:", email, "New Phone:", phone, "New Address:", address};
             int result = JOptionPane.showConfirmDialog(this, UITheme.formPanel(fields),
                     "Update Citizen", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -265,10 +279,12 @@ public class DashboardFrame extends JFrame {
     }
 
     private void showDeleteCitizenDialog(DefaultTableModel model, JTable table) {
-        String idInput = JOptionPane.showInputDialog(this, "Enter Citizen ID to Delete:");
+        int row = table.getSelectedRow();
+        String defaultId = row >= 0 ? String.valueOf(model.getValueAt(row, 0)) : "";
+        String idInput = JOptionPane.showInputDialog(this, "Enter Citizen ID to Delete:", defaultId);
         if (idInput == null) return;
         try {
-            int id = Integer.parseInt(idInput);
+            int id = Integer.parseInt(idInput.trim());
             int confirm = JOptionPane.showConfirmDialog(this,
                     "Are you sure you want to delete Citizen ID " + id + "?",
                     "Confirm Delete", JOptionPane.YES_NO_OPTION);
@@ -299,8 +315,9 @@ public class DashboardFrame extends JFrame {
         JPanel view = new JPanel(new BorderLayout(0, 16)); view.setOpaque(false);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0)); actions.setOpaque(false);
         JButton updateStatus = UITheme.primaryButton("Update Status");
+        JButton triage = UITheme.secondaryButton("Batch Triage Pending");
         JButton refresh = UITheme.secondaryButton("Refresh");
-        actions.add(updateStatus); actions.add(refresh);
+        actions.add(updateStatus); actions.add(triage); actions.add(refresh);
         view.add(actions, BorderLayout.NORTH);
 
         DefaultTableModel model = new DefaultTableModel(
@@ -310,7 +327,8 @@ public class DashboardFrame extends JFrame {
         JTable table = new JTable(model);
         view.add(UITheme.styledTable(table), BorderLayout.CENTER);
 
-        updateStatus.addActionListener(e -> showUpdateStatusDialog(model));
+        updateStatus.addActionListener(e -> showUpdateStatusDialog(model, table));
+        triage.addActionListener(e -> runBatchTriage(triage));
         refresh.addActionListener(e -> loadComplaints(model));
 
         viewHost.removeAll();
@@ -340,14 +358,17 @@ public class DashboardFrame extends JFrame {
         w.execute();
     }
 
-    private void showUpdateStatusDialog(DefaultTableModel model) {
-        String idInput = JOptionPane.showInputDialog(this, "Enter Complaint ID:");
+    private void showUpdateStatusDialog(DefaultTableModel model, JTable table) {
+        int row = table.getSelectedRow();
+        String defaultId = row >= 0 ? String.valueOf(model.getValueAt(row, 0)) : "";
+        String idInput = JOptionPane.showInputDialog(this, "Enter Complaint ID:", defaultId);
         if (idInput == null) return;
         try {
-            int id = Integer.parseInt(idInput);
+            int id = Integer.parseInt(idInput.trim());
             String[] statuses = {"Pending", "In Progress", "Resolved"};
+            String currentStatus = row >= 0 ? String.valueOf(model.getValueAt(row, 4)) : statuses[0];
             String selected = (String) JOptionPane.showInputDialog(this, "Select Complaint Status:",
-                    "Update Status", JOptionPane.QUESTION_MESSAGE, null, statuses, statuses[0]);
+                    "Update Status", JOptionPane.QUESTION_MESSAGE, null, statuses, currentStatus);
             if (selected != null) {
                 Complaint.Status newStatus = Complaint.Status.fromDb(selected);
                 SwingWorker<Void, Void> w = new SwingWorker<>() {
@@ -367,6 +388,29 @@ public class DashboardFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "Please enter a valid numeric Complaint ID.",
                     "Invalid ID", JOptionPane.WARNING_MESSAGE);
         }
+    }
+
+    private void runBatchTriage(JButton trigger) {
+        trigger.setEnabled(false);
+        SwingWorker<Integer, Void> w = new SwingWorker<>() {
+            @Override protected Integer doInBackground() {
+                try (ComplaintProcessingExecutor exec = new ComplaintProcessingExecutor(4)) {
+                    return GuiContext.services().complaintService().dispatchPendingTriage(exec, true);
+                }
+            }
+            @Override protected void done() {
+                trigger.setEnabled(true);
+                try {
+                    int count = get();
+                    JOptionPane.showMessageDialog(DashboardFrame.this,
+                            count == 0 ? "No pending complaints to triage."
+                                       : "Processed " + count + " pending complaint(s) via worker pool.");
+                } catch (Exception ex) {
+                    showDbError(ex, "batch triage");
+                }
+            }
+        };
+        w.execute();
     }
 
     // ===================================================================
@@ -418,17 +462,55 @@ public class DashboardFrame extends JFrame {
     }
 
     // ===================================================================
+    // VIEW: CITY SERVICES
+    // ===================================================================
+    private void showServicesView() {
+        setActiveNav(navServices);
+        JPanel view = new JPanel(new BorderLayout(0, 16)); view.setOpaque(false);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0)); actions.setOpaque(false);
+        JButton refresh = UITheme.secondaryButton("Refresh");
+        actions.add(refresh);
+        view.add(actions, BorderLayout.NORTH);
+
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[][]{}, new Object[]{"Service", "Department", "Description", "Status"}) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        JTable table = new JTable(model); table.setRowHeight(44);
+        view.add(UITheme.styledTable(table), BorderLayout.CENTER);
+
+        refresh.addActionListener(e -> loadServices(model));
+
+        viewHost.removeAll();
+        viewHost.add(view, BorderLayout.CENTER);
+        viewHost.revalidate();
+        viewHost.repaint();
+        loadServices(model);
+    }
+
+    private void loadServices(DefaultTableModel model) {
+        model.setRowCount(0);
+        SwingWorker<List<CityService>, Void> w = new SwingWorker<>() {
+            @Override protected List<CityService> doInBackground() {
+                return GuiContext.services().cityServiceService().getAllServices();
+            }
+            @Override protected void done() {
+                try {
+                    for (CityService s : get()) {
+                        model.addRow(new Object[]{s.getName(), s.getDepartment(),
+                                s.getDescription(), s.getStatus().dbValue()});
+                    }
+                } catch (Exception ex) { showDbError(ex, "services"); }
+            }
+        };
+        w.execute();
+    }
+
+    // ===================================================================
     // HELPERS
     // ===================================================================
-    private void setActiveNav(JButton active) {
-        // The sidebar buttons store their active flag via the setActive()
-        // method added at construction time by UITheme.sidebarButton().
-        for (JButton b : new JButton[]{navCitizens, navComplaints, navFeedback, navExit}) {
-            try {
-                b.getClass().getMethod("setActive", boolean.class)
-                 .invoke(b, b == active);
-            } catch (Exception ignore) {}
-        }
+    private void setActiveNav(UITheme.NavButton active) {
+        UITheme.setActiveNav(active, navCitizens, navComplaints, navFeedback, navServices, navExit);
     }
 
     private void showDbError(Exception ex, String op) {

@@ -84,4 +84,18 @@ public class DatabaseConfig {
             throw new DatabaseException("Unable to establish database connection.", e);
         }
     }
+
+    /**
+     * Lightweight connectivity probe used by health checks and UI status
+     * indicators. Never exposes credentials or throws on unreachable DB.
+     *
+     * @return {@code true} if a connection can be opened and validated within 2 seconds
+     */
+    public boolean testConnection() {
+        try (Connection con = DriverManager.getConnection(url, user, password)) {
+            return con != null && con.isValid(2);
+        } catch (SQLException e) {
+            return false;
+        }
+    }
 }

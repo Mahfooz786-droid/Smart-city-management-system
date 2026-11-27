@@ -12,7 +12,14 @@
 <div class="error-page">
     <h1>Something went wrong</h1>
     <div class="error-box"><c:out value="${error}"/></div>
-    <a href="${pageContext.request.contextPath}/login" class="btn-primary">Back to login</a>
+    <c:choose>
+        <c:when test="${not empty sessionScope['smartcity.user']}">
+            <a href="${pageContext.request.contextPath}/complaints" class="btn-primary">Return to Dashboard</a>
+        </c:when>
+        <c:otherwise>
+            <a href="${pageContext.request.contextPath}/login" class="btn-primary">Back to Login</a>
+        </c:otherwise>
+    </c:choose>
 </div>
 </body>
 </html>

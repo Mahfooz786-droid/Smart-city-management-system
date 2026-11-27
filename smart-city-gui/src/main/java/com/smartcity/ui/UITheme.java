@@ -95,10 +95,11 @@ public final class UITheme {
     // ===================================================================
 
     public static JButton primaryButton(String text) {
-        JButton b = new JButton() {
+        JButton b = new JButton(text) {
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 ButtonModel m = getModel();
                 g2.setColor(m.isRollover() ? ACCENT_DARK : ACCENT);
                 g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 12, 12));
@@ -109,15 +110,16 @@ public final class UITheme {
                 g2.dispose();
             }
         };
-        styleButton(b);
+        styleButton(b, text);
         return b;
     }
 
     public static JButton secondaryButton(String text) {
-        JButton b = new JButton() {
+        JButton b = new JButton(text) {
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 ButtonModel m = getModel();
                 g2.setColor(m.isRollover() ? new Color(0xF1, 0xF5, 0xF9) : CARD);
                 g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 12, 12));
@@ -130,15 +132,16 @@ public final class UITheme {
                 g2.dispose();
             }
         };
-        styleButton(b);
+        styleButton(b, text);
         return b;
     }
 
     public static JButton dangerButton(String text) {
-        JButton b = new JButton() {
+        JButton b = new JButton(text) {
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 ButtonModel m = getModel();
                 g2.setColor(m.isRollover() ? new Color(0xE5, 0x4F, 0x4F) : CORAL);
                 g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 12, 12));
@@ -149,18 +152,22 @@ public final class UITheme {
                 g2.dispose();
             }
         };
-        styleButton(b);
+        styleButton(b, text);
         return b;
     }
 
-    private static void styleButton(JButton b) {
+    private static void styleButton(JButton b, String text) {
         b.setFont(buttonFont());
         b.setFocusPainted(false);
         b.setBorderPainted(false);
         b.setContentAreaFilled(false);
         b.setOpaque(false);
         b.setBorder(new EmptyBorder(0, 0, 0, 0));
-        b.setPreferredSize(new Dimension(220, 46));
+        int w = Math.max(130, text.length() * 9 + 44);
+        Dimension size = new Dimension(w, 42);
+        b.setPreferredSize(size);
+        b.setMinimumSize(size);
+        b.setMaximumSize(new Dimension(360, 48));
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
@@ -219,42 +226,113 @@ public final class UITheme {
         return f;
     }
 
-    public static JButton sidebarButton(String text, String glyph) {
-        // Custom-painted sidebar nav button with active-state indicator.
-        JButton b = new JButton() {
-            private boolean active;
-            public void setActive(boolean a) { this.active = a; repaint(); }
-            @Override protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                ButtonModel m = getModel();
-                if (active) {
-                    g2.setColor(new Color(0xFF, 0xFF, 0xFF, 26));
-                    g2.fill(new RoundRectangle2D.Double(8, 4, getWidth() - 16, getHeight() - 8, 10, 10));
-                    g2.setColor(ACCENT);
-                    g2.fill(new RoundRectangle2D.Double(8, 4, 4, getHeight() - 8, 2, 2));
-                } else if (m.isRollover()) {
-                    g2.setColor(new Color(0xFF, 0xFF, 0xFF, 14));
-                    g2.fill(new RoundRectangle2D.Double(8, 4, getWidth() - 16, getHeight() - 8, 10, 10));
-                }
-                g2.setColor(Color.WHITE);
-                g2.setFont(font(Font.PLAIN, 16));
-                FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(glyph, 28, getHeight() / 2 + fm.getAscent() / 2);
-                g2.setFont(getFont());
-                fm = g2.getFontMetrics();
-                g2.drawString(text, 28 + 22, getHeight() / 2 + fm.getAscent() / 2);
-                g2.dispose();
+    /** Sidebar navigation button with type-safe active indicator. */
+    public static class NavButton extends JButton {
+        private final String labelText;
+        private final String glyph;
+        private boolean active;
+
+        public NavButton(String text, String glyph) {
+            super(text);
+            this.labelText = text;
+            this.glyph = glyph;
+            setFont(h2Font());
+            setForeground(Color.WHITE);
+            setFocusPainted(false);
+            setBorderPainted(false);
+            setContentAreaFilled(false);
+            setOpaque(false);
+            setAlignmentX(Component.LEFT_ALIGNMENT);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            Dimension d = new Dimension(216, 44);
+            setPreferredSize(d);
+            setMinimumSize(d);
+            setMaximumSize(new Dimension(240, 46));
+        }
+
+        public void setActive(boolean a) {
+            this.active = a;
+            repaint();
+        }
+
+        @Override protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            ButtonModel m = getModel();
+            if (active) {
+                g2.setColor(new Color(0xFF, 0xFF, 0xFF, 26));
+                g2.fill(new RoundRectangle2D.Double(8, 4, getWidth() - 16, getHeight() - 8, 10, 10));
+                g2.setColor(ACCENT);
+                g2.fill(new RoundRectangle2D.Double(8, 4, 4, getHeight() - 8, 2, 2));
+            } else if (m.isRollover()) {
+                g2.setColor(new Color(0xFF, 0xFF, 0xFF, 14));
+                g2.fill(new RoundRectangle2D.Double(8, 4, getWidth() - 16, getHeight() - 8, 10, 10));
             }
-        };
-        b.setFont(h2Font());
-        b.setForeground(Color.WHITE);
+            g2.setColor(Color.WHITE);
+            g2.setFont(font(Font.PLAIN, 16));
+            FontMetrics fm = g2.getFontMetrics();
+            g2.drawString(glyph, 28, getHeight() / 2 + fm.getAscent() / 2);
+            g2.setFont(getFont());
+            fm = g2.getFontMetrics();
+            g2.drawString(labelText, 28 + 22, getHeight() / 2 + fm.getAscent() / 2);
+            g2.dispose();
+        }
+    }
+
+    public static NavButton sidebarButton(String text, String glyph) {
+        return new NavButton(text, glyph);
+    }
+
+    /** Marks {@code active} as selected and deselects all other {@link NavButton}s. */
+    public static void setActiveNav(NavButton active, NavButton... all) {
+        for (NavButton b : all) {
+            b.setActive(b == active);
+        }
+    }
+
+    /** Enables dragging an undecorated {@link JFrame} from the given component. */
+    public static void enableWindowDrag(JFrame frame, JComponent handle) {
+        final Point[] dragOffset = new Point[1];
+        handle.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mousePressed(java.awt.event.MouseEvent e) {
+                dragOffset[0] = e.getPoint();
+            }
+        });
+        handle.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            @Override public void mouseDragged(java.awt.event.MouseEvent e) {
+                if (dragOffset[0] != null) {
+                    Point loc = frame.getLocation();
+                    frame.setLocation(loc.x + e.getX() - dragOffset[0].x,
+                                      loc.y + e.getY() - dragOffset[0].y);
+                }
+            }
+        });
+    }
+
+    /** Compact minimize + close window control buttons for undecorated frames. */
+    public static JPanel windowControls(JFrame frame) {
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        controls.setOpaque(false);
+        JButton min = windowControlButton("\u2013", TEXT_MUTED);
+        min.setToolTipText("Minimize");
+        min.addActionListener(e -> frame.setState(Frame.ICONIFIED));
+        JButton close = windowControlButton("\u00D7", CORAL);
+        close.setToolTipText("Close");
+        close.addActionListener(e -> System.exit(0));
+        controls.add(min);
+        controls.add(close);
+        return controls;
+    }
+
+    private static JButton windowControlButton(String glyph, Color fg) {
+        JButton b = new JButton(glyph);
+        b.setFont(font(Font.BOLD, 16));
+        b.setForeground(fg);
+        b.setPreferredSize(new Dimension(30, 30));
         b.setFocusPainted(false);
         b.setBorderPainted(false);
         b.setContentAreaFilled(false);
-        b.setOpaque(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        b.setPreferredSize(new Dimension(220, 48));
         return b;
     }
 

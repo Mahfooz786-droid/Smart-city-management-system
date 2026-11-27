@@ -44,6 +44,7 @@ public class CitizenLoginFrame extends JFrame {
         tag.setForeground(Color.WHITE);
         tag.setOpaque(false);
         tag.setEditable(false);
+        tag.setFocusable(false);
 
         JTextArea blurb = new JTextArea(
                 "Register complaints, request city services, track your requests " +
@@ -52,6 +53,7 @@ public class CitizenLoginFrame extends JFrame {
         blurb.setForeground(new Color(0xCB, 0xD5, 0xE1));
         blurb.setOpaque(false);
         blurb.setEditable(false);
+        blurb.setFocusable(false);
         blurb.setLineWrap(true);
         blurb.setWrapStyleWord(true);
         blurb.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
@@ -88,8 +90,15 @@ public class CitizenLoginFrame extends JFrame {
         back.setFocusPainted(false);
         back.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         back.setHorizontalAlignment(SwingConstants.LEFT);
-        back.addActionListener(e -> { dispose(); new Main().main(new String[0]); });
-        right.add(back, gbc);
+        back.addActionListener(e -> {
+            dispose();
+            Main.showLauncher();
+        });
+        JPanel topRow = new JPanel(new BorderLayout());
+        topRow.setOpaque(false);
+        topRow.add(back, BorderLayout.WEST);
+        topRow.add(UITheme.windowControls(this), BorderLayout.EAST);
+        right.add(topRow, gbc);
 
         gbc.gridy++; gbc.insets = new Insets(20, 0, 4, 0);
         JLabel title = new JLabel("Citizen Login");
@@ -148,6 +157,7 @@ public class CitizenLoginFrame extends JFrame {
         setLayout(new BorderLayout());
         add(left, BorderLayout.WEST);
         add(right, BorderLayout.CENTER);
+        UITheme.enableWindowDrag(this, left);
     }
 
     /**

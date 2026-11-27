@@ -11,65 +11,139 @@
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar navy">
-        <div class="brand teal">● SMART CITY</div>
-        <nav>
-            <a href="${pageContext.request.contextPath}/citizens" class="active">Citizens</a>
-            <a href="${pageContext.request.contextPath}/complaints">Complaints</a>
-            <a href="${pageContext.request.contextPath}/feedback">Feedback</a>
-            <a href="${pageContext.request.contextPath}/services">Services</a>
-            <form method="post" action="${pageContext.request.contextPath}/logout" style="margin-top:auto">
-                <input type="hidden" name="csrfToken" value="${csrfToken}">
-                <button type="submit" class="nav-logout">Logout</button>
-            </form>
-        </nav>
-        <div class="user-badge">A · Administrator</div>
-    </aside>
+    <%@ include file="/WEB-INF/jsp/fragments/sidebar.jspf" %>
     <main>
-        <h1>Admin Dashboard</h1>
-        <p class="muted">Manage citizens, complaints and feedback across the city</p>
+        <div class="page-header">
+            <div>
+                <h1>Citizen Directory</h1>
+                <p class="muted">Manage registered citizens, contact details, and records</p>
+            </div>
+            <button type="button" class="btn-primary" onclick="toggleDrawer('addForm')">+ Add Citizen</button>
+        </div>
 
+        <c:if test="${not empty success}">
+            <div class="success-box"><c:out value="${success}"/></div>
+        </c:if>
         <c:if test="${not empty error}">
             <div class="error-box"><c:out value="${error}"/></div>
         </c:if>
 
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Registered Citizens</div>
+                <div class="kpi-value">${fn:length(citizens)}</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Access Role</div>
+                <div class="kpi-value" style="font-size:18px;padding-top:6px">Administrator</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-label">Password Policy</div>
+                <div class="kpi-value" style="font-size:18px;padding-top:6px">BCrypt (Cost 12)</div>
+            </div>
+        </div>
+
+        <div id="addForm" class="inline-drawer" style="display:none">
+            <h3>Add a New Citizen</h3>
+            <form method="post" action="${pageContext.request.contextPath}/citizens" class="grid-form">
+                <input type="hidden" name="csrfToken" value="${csrfToken}">
+                <input type="hidden" name="action" value="add">
+                <label>Name<input type="text" name="name" required></label>
+                <label>Email<input type="email" name="email" required></label>
+                <label>Phone (10 digits)<input type="text" name="phone" pattern="\d{10}" required></label>
+                <label>Password (min 6 chars)<input type="password" name="password" minlength="6" required></label>
+                <label class="span2">Address<input type="text" name="address" required></label>
+                <div class="span2 action-group">
+                    <button type="submit" class="btn-primary">Save Citizen</button>
+                    <button type="button" class="btn-secondary" onclick="toggleDrawer('addForm')">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="editForm" class="inline-drawer" style="display:none">
+            <h3>Edit Citizen #<span id="edit-id-label"></span></h3>
+            <form method="post" action="${pageContext.request.contextPath}/citizens" class="grid-form">
+                <input type="hidden" name="csrfToken" value="${csrfToken}">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" id="edit-id" name="citizenId">
+                <label>Name<input id="edit-name" type="text" name="name" required></label>
+                <label>Email<input id="edit-email" type="email" name="email" required></label>
+                <label>Phone (10 digits)<input id="edit-phone" type="text" name="phone" pattern="\d{10}" required></label>
+                <label>Address<input id="edit-address" type="text" name="address" required></label>
+                <div class="span2 action-group">
+                    <button type="submit" class="btn-primary">Update Citizen</button>
+                    <button type="button" class="btn-secondary" onclick="document.getElementById('editForm').style.display='none'">Cancel</button>
+                </div>
+            </form>
+        </div>
+
         <div class="card">
             <div class="card-row">
                 <h2>All Citizens (${fn:length(citizens)})</h2>
-                <button class="btn-primary" onclick="document.getElementById('addForm').style.display=''">+ Add Citizen</button>
+                <input type="search" class="search-input" placeholder="Search name, email, or city..." oninput="filterTable(this.value, 'citizens-table')">
             </div>
 
-            <div id="addForm" style="display:none; margin-bottom: 24px; padding: 16px; background:#F1F5F9; border-radius:12px">
-                <h3>Add a new citizen</h3>
-                <form method="post" action="${pageContext.request.contextPath}/citizens" class="grid-form">
-                    <input type="hidden" name="csrfToken" value="${csrfToken}">
-                    <label>Name<input type="text" name="name" required></label>
-                    <label>Email<input type="email" name="email" required></label>
-                    <label>Phone<input type="text" name="phone" pattern="\d{10}" required></label>
-                    <label>Password<input type="password" name="password" minlength="6" required></label>
-                    <label class="span2">Address<input type="text" name="address" required></label>
-                    <div class="span2"><button type="submit" class="btn-primary">Save Citizen</button></div>
-                </form>
+            <div class="table-responsive">
+                <table id="citizens-table">
+                    <thead><tr>
+                        <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody>
+                    <c:forEach var="c" items="${citizens}">
+                        <tr>
+                            <td>#<c:out value="${c.id}"/></td>
+                            <td><strong><c:out value="${c.name}"/></strong></td>
+                            <td><c:out value="${c.email}"/></td>
+                            <td><c:out value="${c.phone}"/></td>
+                            <td><c:out value="${c.address}"/></td>
+                            <td>
+                                <div class="action-group">
+                                    <button type="button" class="btn-secondary btn-sm"
+                                            data-id="${c.id}"
+                                            data-name="<c:out value='${c.name}'/>"
+                                            data-email="<c:out value='${c.email}'/>"
+                                            data-phone="<c:out value='${c.phone}'/>"
+                                            data-address="<c:out value='${c.address}'/>"
+                                            onclick="openEdit(this)">Edit</button>
+                                    <form method="post" action="${pageContext.request.contextPath}/citizens"
+                                          onsubmit="return confirm('Delete citizen #${c.id}? This also deletes their complaints and feedback.');">
+                                        <input type="hidden" name="csrfToken" value="${csrfToken}">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="citizenId" value="${c.id}">
+                                        <button type="submit" class="btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
             </div>
-
-            <table>
-                <thead><tr>
-                    <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th>
-                </tr></thead>
-                <tbody>
-                <c:forEach var="c" items="${citizens}">
-                    <tr>
-                        <td><c:out value="${c.id}"/></td>
-                        <td><c:out value="${c.name}"/></td>
-                        <td><c:out value="${c.email}"/></td>
-                        <td><c:out value="${c.phone}"/></td>
-                        <td><c:out value="${c.address}"/></td>
-                    </tr>
-                </c:forEach>
-                </tbody>
-            </table>
         </div>
     </main>
 </div>
+<script>
+function toggleDrawer(id) {
+    var el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+function openEdit(btn) {
+    document.getElementById('edit-id').value = btn.dataset.id;
+    document.getElementById('edit-id-label').textContent = btn.dataset.id;
+    document.getElementById('edit-name').value = btn.dataset.name;
+    document.getElementById('edit-email').value = btn.dataset.email;
+    document.getElementById('edit-phone').value = btn.dataset.phone;
+    document.getElementById('edit-address').value = btn.dataset.address;
+    document.getElementById('editForm').style.display = '';
+    document.getElementById('editForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function filterTable(q, tableId) {
+    var term = q.toLowerCase();
+    var rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(function(r) {
+        r.style.display = r.textContent.toLowerCase().includes(term) ? '' : 'none';
+    });
+}
+</script>
 </body>
 </html>

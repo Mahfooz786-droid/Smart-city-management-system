@@ -11,42 +11,59 @@
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar navy">
-        <div class="brand teal">● SMART CITY</div>
-        <nav>
-            <a href="${pageContext.request.contextPath}/citizens">Citizens</a>
-            <a href="${pageContext.request.contextPath}/complaints">Complaints</a>
-            <a href="${pageContext.request.contextPath}/feedback" class="active">Feedback</a>
-            <a href="${pageContext.request.contextPath}/services">Services</a>
-            <form method="post" action="${pageContext.request.contextPath}/logout" style="margin-top:auto">
-                <input type="hidden" name="csrfToken" value="${csrfToken}">
-                <button type="submit" class="nav-logout">Logout</button>
-            </form>
-        </nav>
-        <div class="user-badge">${sessionScope['smartcity.user'].name} · Administrator</div>
-    </aside>
+    <%@ include file="/WEB-INF/jsp/fragments/sidebar.jspf" %>
     <main>
-        <h1>All Feedback (${fn:length(feedbackList)})</h1>
-        <p class="muted">Every feedback entry submitted by citizens</p>
+        <div class="page-header">
+            <div>
+                <h1>Citizen Feedback</h1>
+                <p class="muted">Review ratings and comments submitted across municipal services</p>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Responses</div>
+                <div class="kpi-value">${fn:length(feedbackList)}</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Average Rating</div>
+                <div class="kpi-value"><c:out value="${averageRating}"/> / 5</div>
+            </div>
+        </div>
+
         <div class="card">
-            <table>
-                <thead><tr>
-                    <th>ID</th><th>Citizen</th><th>Rating</th><th>Comment</th><th>Submitted</th>
-                </tr></thead>
-                <tbody>
-                <c:forEach var="f" items="${feedbackList}">
-                    <tr>
-                        <td><c:out value="${f.id}"/></td>
-                        <td><c:out value="${f.citizenName}"/></td>
-                        <td><span class="rating-pill"><c:out value="${f.rating}"/>/5</span></td>
-                        <td><c:out value="${f.comment}"/></td>
-                        <td>${f.createdAt == null ? '' : f.createdAt.toLocalDate()}</td>
-                    </tr>
-                </c:forEach>
-                </tbody>
-            </table>
+            <div class="card-row">
+                <h2>All Feedback (${fn:length(feedbackList)})</h2>
+                <input type="search" class="search-input" placeholder="Search citizen or comment..." oninput="filterFeedback(this.value)">
+            </div>
+            <div class="table-responsive">
+                <table id="feedback-table">
+                    <thead><tr>
+                        <th>ID</th><th>Citizen</th><th>Rating</th><th>Comment</th><th>Submitted</th>
+                    </tr></thead>
+                    <tbody>
+                    <c:forEach var="f" items="${feedbackList}">
+                        <tr>
+                            <td>#<c:out value="${f.id}"/></td>
+                            <td><strong><c:out value="${f.citizenName}"/></strong></td>
+                            <td><span class="rating-pill"><c:out value="${f.rating}"/>/5</span></td>
+                            <td><c:out value="${f.comment}"/></td>
+                            <td>${f.createdAt == null ? '' : f.createdAt.toLocalDate()}</td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 </div>
+<script>
+function filterFeedback(q) {
+    var term = q.toLowerCase();
+    document.querySelectorAll('#feedback-table tbody tr').forEach(function(r) {
+        r.style.display = r.textContent.toLowerCase().includes(term) ? '' : 'none';
+    });
+}
+</script>
 </body>
 </html>

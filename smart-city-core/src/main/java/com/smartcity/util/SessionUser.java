@@ -1,5 +1,7 @@
 package com.smartcity.util;
 
+import java.io.Serializable;
+
 /**
  * Lightweight, serialisable value type representing the currently
  * authenticated principal in the Web session.
@@ -8,7 +10,9 @@ package com.smartcity.util;
  * hardcoded admin) + display name. No password or hash is ever stored
  * here, so it is safe to attach to an {@code HttpSession}.
  */
-public final class SessionUser {
+public final class SessionUser implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     public enum Role { ADMIN, CITIZEN }
 

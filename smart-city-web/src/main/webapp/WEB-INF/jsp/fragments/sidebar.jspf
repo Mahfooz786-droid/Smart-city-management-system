@@ -1,0 +1,45 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<div class="mobile-topbar">
+    <span class="brand">&#9679; SMART CITY</span>
+    <button type="button" class="menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation">&#9776; Menu</button>
+</div>
+<div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+<aside id="app-sidebar" class="sidebar navy">
+    <div class="sidebar-header">
+        <div class="brand ${user.admin ? 'teal' : 'coral'}">&#9679; SMART CITY</div>
+        <button type="button" class="sidebar-close" onclick="toggleSidebar()" aria-label="Close navigation">&times;</button>
+    </div>
+    <nav>
+        <div class="nav-section">${user.admin ? 'ADMIN CONSOLE' : 'CITIZEN PORTAL'}</div>
+        <c:if test="${user.admin}">
+            <a href="${pageContext.request.contextPath}/citizens" class="${activeNav == 'citizens' ? 'active' : ''}">Citizens</a>
+            <a href="${pageContext.request.contextPath}/complaints" class="${activeNav == 'complaints' ? 'active' : ''}">Complaints</a>
+            <a href="${pageContext.request.contextPath}/feedback" class="${activeNav == 'feedback' ? 'active' : ''}">Feedback</a>
+            <a href="${pageContext.request.contextPath}/services" class="${activeNav == 'services' ? 'active' : ''}">City Services</a>
+        </c:if>
+        <c:if test="${not user.admin}">
+            <a href="${pageContext.request.contextPath}/complaints" class="${activeNav == 'complaints' ? 'active' : ''}">My Complaints</a>
+            <a href="${pageContext.request.contextPath}/services" class="${activeNav == 'services' ? 'active' : ''}">City Services</a>
+            <a href="${pageContext.request.contextPath}/feedback" class="${activeNav == 'feedback' ? 'active' : ''}">Give Feedback</a>
+        </c:if>
+        <form method="post" action="${pageContext.request.contextPath}/logout">
+            <input type="hidden" name="csrfToken" value="${csrfToken}">
+            <button type="submit" class="nav-logout">Sign Out</button>
+        </form>
+    </nav>
+    <div class="user-badge">
+        <span class="avatar ${user.admin ? 'teal' : 'coral'}"><c:out value="${fn:substring(user.name, 0, 1)}"/></span>
+        <div>
+            <div style="font-weight:600;color:#fff"><c:out value="${user.name}"/></div>
+            <div style="font-size:11px;color:#94A3B8">${user.admin ? 'Administrator' : 'Citizen'}</div>
+        </div>
+    </div>
+</aside>
+<script>
+function toggleSidebar() {
+    document.getElementById('app-sidebar').classList.toggle('open');
+    document.getElementById('sidebar-backdrop').classList.toggle('open');
+}
+</script>

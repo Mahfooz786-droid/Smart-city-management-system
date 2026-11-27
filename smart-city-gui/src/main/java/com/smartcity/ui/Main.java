@@ -32,7 +32,8 @@ public class Main {
         SwingUtilities.invokeLater(Main::showLauncher);
     }
 
-    private static void showLauncher() {
+    /** Displays the role-selection launcher window on the EDT. */
+    public static void showLauncher() {
         JFrame frame = new JFrame("Smart City Management System");
         frame.setSize(900, 600);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -54,6 +55,7 @@ public class Main {
         tagline.setForeground(Color.WHITE);
         tagline.setOpaque(false);
         tagline.setEditable(false);
+        tagline.setFocusable(false);
         tagline.setLineWrap(true);
         tagline.setBorder(BorderFactory.createEmptyBorder(40, 0, 0, 0));
 
@@ -64,6 +66,7 @@ public class Main {
         subtitle.setForeground(new Color(0xCB, 0xD5, 0xE1));
         subtitle.setOpaque(false);
         subtitle.setEditable(false);
+        subtitle.setFocusable(false);
         subtitle.setLineWrap(true);
         subtitle.setWrapStyleWord(true);
         subtitle.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
@@ -112,7 +115,7 @@ public class Main {
         right.add(chooseSub, gbc);
 
         gbc.gridy++; gbc.insets = new Insets(20, 0, 12, 0);
-        JButton adminTile = roleTile("⚑", "Administrator",
+        JButton adminTile = roleTile("A", "Administrator",
                 "Manage citizens, complaints & services", UITheme.ACCENT);
         adminTile.addActionListener(e -> {
             frame.dispose();
@@ -121,7 +124,7 @@ public class Main {
         right.add(adminTile, gbc);
 
         gbc.gridy++; gbc.insets = new Insets(0, 0, 12, 0);
-        JButton citizenTile = roleTile("☆", "Citizen",
+        JButton citizenTile = roleTile("C", "Citizen",
                 "Register complaints & request city services", UITheme.CORAL);
         citizenTile.addActionListener(e -> {
             frame.dispose();
@@ -143,6 +146,7 @@ public class Main {
         frame.setLayout(new BorderLayout());
         frame.add(left, BorderLayout.WEST);
         frame.add(right, BorderLayout.CENTER);
+        UITheme.enableWindowDrag(frame, left);
         frame.setVisible(true);
     }
 
@@ -188,7 +192,10 @@ public class Main {
         tile.setContentAreaFilled(false);
         tile.setOpaque(false);
         tile.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        tile.setPreferredSize(new Dimension(360, 90));
+        Dimension tileSize = new Dimension(360, 88);
+        tile.setPreferredSize(tileSize);
+        tile.setMinimumSize(tileSize);
+        tile.setMaximumSize(new Dimension(400, 92));
         return tile;
     }
 

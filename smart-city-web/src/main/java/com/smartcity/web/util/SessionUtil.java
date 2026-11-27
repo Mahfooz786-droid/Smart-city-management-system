@@ -45,4 +45,28 @@ public final class SessionUtil {
         SessionUser u = get(req);
         return u != null && u.isCitizen();
     }
+
+    public static void setFlashSuccess(HttpServletRequest req, String message) {
+        req.getSession().setAttribute("smartcity.flash.success", message);
+    }
+
+    public static void setFlashError(HttpServletRequest req, String message) {
+        req.getSession().setAttribute("smartcity.flash.error", message);
+    }
+
+    /** Moves any session flash messages onto request attributes for one-time display. */
+    public static void moveFlashToRequest(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        if (session == null) return;
+        Object ok = session.getAttribute("smartcity.flash.success");
+        if (ok != null) {
+            req.setAttribute("success", ok);
+            session.removeAttribute("smartcity.flash.success");
+        }
+        Object err = session.getAttribute("smartcity.flash.error");
+        if (err != null) {
+            req.setAttribute("error", err);
+            session.removeAttribute("smartcity.flash.error");
+        }
+    }
 }

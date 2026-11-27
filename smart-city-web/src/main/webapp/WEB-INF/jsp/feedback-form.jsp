@@ -10,24 +10,24 @@
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar navy">
-        <div class="brand coral">● SMART CITY</div>
-        <nav>
-            <a href="${pageContext.request.contextPath}/complaints">My Complaints</a>
-            <a href="${pageContext.request.contextPath}/services">City Services</a>
-            <a href="${pageContext.request.contextPath}/feedback" class="active">Give Feedback</a>
-            <form method="post" action="${pageContext.request.contextPath}/logout" style="margin-top:auto">
-                <input type="hidden" name="csrfToken" value="${csrfToken}">
-                <button type="submit" class="nav-logout">Logout</button>
-            </form>
-        </nav>
-        <div class="user-badge">${sessionScope['smartcity.user'].name} · Citizen</div>
-    </aside>
+    <%@ include file="/WEB-INF/jsp/fragments/sidebar.jspf" %>
     <main>
-        <h1>We value your voice</h1>
-        <p class="muted">Rate your experience with city services and share your comments. Your feedback helps administrators prioritise improvements.</p>
-        <div class="card">
-            <h2>Submit feedback</h2>
+        <div class="page-header">
+            <div>
+                <h1>We Value Your Voice</h1>
+                <p class="muted">Rate your experience with city services and share suggestions for improvement.</p>
+            </div>
+        </div>
+
+        <c:if test="${not empty success}">
+            <div class="success-box"><c:out value="${success}"/></div>
+        </c:if>
+        <c:if test="${not empty error}">
+            <div class="error-box"><c:out value="${error}"/></div>
+        </c:if>
+
+        <div class="card" style="max-width:720px">
+            <h2>Submit Feedback</h2>
             <form method="post" action="${pageContext.request.contextPath}/feedback" class="grid-form">
                 <input type="hidden" name="csrfToken" value="${csrfToken}">
                 <label class="span2">Rating
@@ -40,7 +40,7 @@
                     </select>
                 </label>
                 <label class="span2">Comment
-                    <textarea name="comment" rows="5" placeholder="Share your thoughts..." required></textarea>
+                    <textarea name="comment" rows="5" placeholder="Share your thoughts on municipal services..." required></textarea>
                 </label>
                 <div class="span2"><button type="submit" class="btn-primary">Submit Feedback</button></div>
             </form>

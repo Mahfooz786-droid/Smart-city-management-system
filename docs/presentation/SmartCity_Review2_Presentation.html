@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart City Management System - Review 2 Presentation</title>
+<style>
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: #0B1320;
+        color: #1E293B;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .slide {
+        width: 13.333in;
+        height: 7.5in;
+        padding: 0.55in 0.7in;
+        background: #F4F6F9;
+        position: relative;
+        overflow: hidden;
+        page-break-after: always;
+        display: flex;
+        flex-direction: column;
+    }
+    .slide:last-child { page-break-after: auto; }
+    .slide.dark {
+        background: linear-gradient(135deg, #0F1B2D 0%, #182742 100%);
+        color: #FFFFFF;
+    }
+    .slide-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #E2E8F0;
+        padding-bottom: 12px;
+        margin-bottom: 22px;
+    }
+    .slide.dark .slide-header { border-bottom-color: rgba(255,255,255,0.14); }
+    .kicker {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: #0D9486;
+    }
+    .slide.dark .kicker { color: #14B8A6; }
+    .slide-num { font-size: 12px; font-weight: 600; color: #64748B; }
+    .slide.dark .slide-num { color: #94A3B8; }
+    h1 { font-size: 46px; line-height: 1.15; margin: 0 0 16px 0; }
+    h2 { font-size: 28px; margin: 0 0 8px 0; color: #0F1B2D; }
+    .slide.dark h2 { color: #FFFFFF; }
+    .subtitle { font-size: 16px; color: #64748B; margin: 0; line-height: 1.5; }
+    .slide.dark .subtitle { color: #CBD5E1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 20px 22px;
+        box-shadow: 0 4px 12px rgba(15, 27, 45, 0.04);
+    }
+    .card.navy {
+        background: linear-gradient(160deg, #0F1B2D 0%, #182742 100%);
+        color: #FFFFFF;
+        border-color: rgba(255,255,255,0.12);
+    }
+    .card h3 { margin: 0 0 10px 0; font-size: 17px; color: #0F1B2D; }
+    .card.navy h3 { color: #14B8A6; }
+    .card p, .card li { font-size: 13.5px; line-height: 1.55; color: #334155; margin: 0; }
+    .card.navy p, .card.navy li { color: #CBD5E1; }
+    .card ul { padding-left: 18px; margin: 8px 0 0 0; }
+    .card li { margin-bottom: 6px; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .badge {
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        background: rgba(20, 184, 166, 0.16);
+        color: #14B8A6;
+        border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+    .badge.coral { background: rgba(255, 107, 107, 0.16); color: #FF8787; border-color: rgba(255, 107, 107, 0.35); }
+    .badge.amber { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border-color: rgba(245, 158, 11, 0.35); }
+
+    .stat-box {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 5px solid #14B8A6;
+        border-radius: 12px;
+        padding: 16px 18px;
+    }
+    .stat-box.amber { border-left-color: #F59E0B; }
+    .stat-box.coral { border-left-color: #FF6B6B; }
+    .stat-box.navy { border-left-color: #0F1B2D; }
+    .stat-box .val { font-size: 26px; font-weight: 800; color: #0F1B2D; }
+    .stat-box .lbl { font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 4px; }
+
+    .swatch {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
+    }
+    .swatch-color { height: 64px; }
+    .swatch-info { padding: 10px 12px; font-size: 12px; }
+    .swatch-info strong { display: block; font-size: 13px; color: #0F1B2D; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; background: #F1F5F9; padding: 9px 12px; color: #0F1B2D; font-weight: 700; }
+    td { padding: 8px 12px; border-top: 1px solid #E2E8F0; color: #334155; }
+    code { background: #E2E8F0; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #0F1B2D; }
+
+    .footer {
+        margin-top: auto;
+        padding-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: #64748B;
+        border-top: 1px solid #E2E8F0;
+    }
+    .slide.dark .footer { border-top-color: rgba(255,255,255,0.12); color: #94A3B8; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide dark">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:#14B8A6; font-weight:800; letter-spacing:1.5px; font-size:15px;">&#9679; SMART CITY MANAGEMENT SYSTEM</span>
+        <span class="badge">REVIEW 2 SUBMISSION</span>
+    </div>
+    <div style="margin:auto 0;">
+        <p style="color:#94A3B8; font-size:14px; font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-bottom:12px;">
+            GUVI &ndash; Galgotias Project Board &middot; 3rd Semester (2029 Batch)
+        </p>
+        <h1>Empowering Citizens.<br><span style="color:#14B8A6;">Connecting Municipal Services.</span></h1>
+        <p class="subtitle" style="max-width:760px;">
+            A Maven multi-module Java platform delivering both a <strong>Java Swing Desktop GUI</strong> and a
+            <strong>Responsive Jakarta Servlet/JSP Web App</strong> backed by a unified <strong>JDBC + MySQL</strong> core.
+        </p>
+        <div class="badge-row">
+            <span class="badge">Java 21 LTS</span>
+            <span class="badge">Maven Multi-Module</span>
+            <span class="badge coral">Swing + FlatLaf 3.5.2</span>
+            <span class="badge">Jakarta Servlet 6.1 + JSP</span>
+            <span class="badge amber">MySQL 8.0 + H2 Test DB</span>
+            <span class="badge">JUnit 5 + Mockito</span>
+        </div>
+    </div>
+    <div class="footer">
+        <span>Team Exorcisms &middot; B.Tech CSE &middot; Galgotias University</span>
+        <span>github.com/Mahfooz786-droid/Smart-city-management-system</span>
+    </div>
+</section>
+
+<!-- SLIDE 2: PROBLEM & OBJECTIVES -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">01 &middot; Project Planning &amp; Objectives</span>
+        <span class="slide-num">Slide 2 / 10</span>
+    </div>
+    <h2>Problem Statement &amp; Solution Vision</h2>
+    <p class="subtitle" style="margin-bottom:20px;">Eliminating fragmented civic portals by unifying citizen services, grievance tracking, and admin operations.</p>
+    <div class="grid-2">
+        <div class="card">
+            <h3>Challenges Addressed</h3>
+            <ul>
+                <li><strong>Disconnected Channels:</strong> Citizens lack a unified portal to report issues, check municipal service availability, and provide feedback.</li>
+                <li><strong>Opaque Status Tracking:</strong> Grievances filed offline or via ad-hoc forms have no lifecycle visibility (<code>Pending &rarr; In Progress &rarr; Resolved</code>).</li>
+                <li><strong>Code &amp; Logic Duplication:</strong> Separate desktop and web apps often duplicate validation, SQL queries, and authentication rules.</li>
+                <li><strong>Security Risks:</strong> Legacy codebases suffer from plaintext credentials, SQL concatenation, and missing CSRF/XSS protections.</li>
+            </ul>
+        </div>
+        <div class="card navy">
+            <h3>Review 2 Deliverables Achieved</h3>
+            <ul>
+                <li><strong>Clean Multi-Module Structure:</strong> Shared <code>smart-city-core</code> consumed by <code>smart-city-gui</code> and <code>smart-city-web</code>.</li>
+                <li><strong>Normalised Database Schema:</strong> 5 tables with PKs, FKs, <code>ON DELETE CASCADE</code>, <code>CHECK</code> constraints, and indexes.</li>
+                <li><strong>Secure JDBC Integration:</strong> Env-var config, <code>PreparedStatement</code>, try-with-resources, and BCrypt (cost 12).</li>
+                <li><strong>Cohesive, Responsive UI/UX:</strong> Navy/Teal/Coral design system across FlatLaf Swing and responsive mobile-ready JSPs.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; Project Planning</span></div>
+</section>
+
+<!-- SLIDE 3: ARCHITECTURE -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">02 &middot; Project Structure &amp; Architecture</span>
+        <span class="slide-num">Slide 3 / 10</span>
+    </div>
+    <h2>Maven Multi-Module Architecture</h2>
+    <p class="subtitle" style="margin-bottom:16px;">Zero duplicated business logic: both presentation front-ends depend on one tested <code>smart-city-core</code> artifact.</p>
+    <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:18px;">
+        <svg viewBox="0 0 1060 390" style="width:100%; height:100%;">
+            <!-- Presentation Layer -->
+            <rect x="30" y="15" width="460" height="115" rx="14" fill="#0F1B2D"/>
+            <text x="55" y="45" fill="#14B8A6" font-size="14" font-weight="700">smart-city-gui (Executable Shaded JAR)</text>
+            <text x="55" y="70" fill="#E2E8F0" font-size="12.5">Java Swing + FlatLaf 3.5.2 &middot; SwingWorker Async</text>
+            <text x="55" y="92" fill="#94A3B8" font-size="12">Main, LoginFrame, CitizenLoginFrame, DashboardFrame, CitizenDashboardFrame</text>
+            <text x="55" y="112" fill="#94A3B8" font-size="12">Row pre-fill, Batch Triage trigger, Window drag/controls</text>
+
+            <rect x="560" y="15" width="480" height="115" rx="14" fill="#0F1B2D"/>
+            <text x="580" y="45" fill="#FF6B6B" font-size="14" font-weight="700">smart-city-web (Tomcat 10.1+ WAR)</text>
+            <text x="580" y="70" fill="#E2E8F0" font-size="12.5">Jakarta Servlet 6.1 + JSP 3.1 + JSTL + Responsive CSS</text>
+            <text x="580" y="92" fill="#94A3B8" font-size="11.5">8 Servlets (Login, Register, Logout, Citizens, Complaints, Status, Services, Feedback)</text>
+            <text x="580" y="112" fill="#94A3B8" font-size="12">AuthFilter + CSRFFilter + HttpOnly Cookie + Mobile Drawer</text>
+
+            <!-- Arrows down -->
+            <line x1="260" y1="130" x2="400" y2="165" stroke="#14B8A6" stroke-width="3"/>
+            <line x1="800" y1="130" x2="660" y2="165" stroke="#FF6B6B" stroke-width="3"/>
+
+            <!-- Core Layer -->
+            <rect x="110" y="165" width="840" height="120" rx="14" fill="#FFFFFF" stroke="#14B8A6" stroke-width="2.5"/>
+            <text x="135" y="193" fill="#0F1B2D" font-size="15" font-weight="800">smart-city-core (Shared Business &amp; Persistence JAR)</text>
+            <rect x="135" y="207" width="185" height="62" rx="8" fill="#F1F5F9"/>
+            <text x="147" y="229" fill="#0F1B2D" font-size="12" font-weight="700">model/ &amp; interfaces/</text>
+            <text x="147" y="248" fill="#475569" font-size="11">Person, Citizen, Admin</text>
+            <text x="147" y="262" fill="#475569" font-size="11">4 Repository Contracts</text>
+
+            <rect x="335" y="207" width="195" height="62" rx="8" fill="#F1F5F9"/>
+            <text x="347" y="229" fill="#0F1B2D" font-size="12" font-weight="700">service/ &amp; exception/</text>
+            <text x="347" y="248" fill="#475569" font-size="11">Validator, ServiceFactory</text>
+            <text x="347" y="262" fill="#475569" font-size="11">6 Typed Exceptions</text>
+
+            <rect x="545" y="207" width="185" height="62" rx="8" fill="#F1F5F9"/>
+            <text x="557" y="229" fill="#0F1B2D" font-size="12" font-weight="700">security/ &amp; concurrency/</text>
+            <text x="557" y="248" fill="#475569" font-size="11">BCrypt Cost-12 Hasher</text>
+            <text x="557" y="262" fill="#475569" font-size="11">AtomicInteger + ThreadPool</text>
+
+            <rect x="745" y="207" width="185" height="62" rx="8" fill="#F1F5F9"/>
+            <text x="757" y="229" fill="#0F1B2D" font-size="12" font-weight="700">dao/ &amp; config/</text>
+            <text x="757" y="248" fill="#475569" font-size="11">4 JDBC Repositories</text>
+            <text x="757" y="262" fill="#475569" font-size="11">Env-var DatabaseConfig</text>
+
+            <!-- Arrows to DB -->
+            <line x1="420" y1="285" x2="340" y2="320" stroke="#64748B" stroke-width="2.5"/>
+            <line x1="640" y1="285" x2="720" y2="320" stroke="#64748B" stroke-width="2.5"/>
+
+            <rect x="200" y="320" width="280" height="54" rx="12" fill="#14B8A6"/>
+            <text x="340" y="346" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">MySQL 8.0+ (Production)</text>
+            <text x="340" y="364" text-anchor="middle" fill="#E6FFFA" font-size="11.5">mysql-connector-j 8.4.0</text>
+
+            <rect x="580" y="320" width="280" height="54" rx="12" fill="#F59E0B"/>
+            <text x="720" y="346" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">H2 MySQL Mode (Tests)</text>
+            <text x="720" y="364" text-anchor="middle" fill="#FEF3C7" font-size="11.5">Zero external DB required for CI</text>
+        </svg>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; Architecture</span></div>
+</section>
+
+<!-- SLIDE 4: DATABASE DESIGN -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">03 &middot; Database Design (ER Schema)</span>
+        <span class="slide-num">Slide 4 / 10</span>
+    </div>
+    <h2>Normalised Relational Schema &amp; Constraints</h2>
+    <p class="subtitle" style="margin-bottom:14px;">Defined in <code>database/schema.sql</code> with foreign key cascades, domain <code>CHECK</code> constraints, and query indexes.</p>
+    <div class="card" style="flex:1; padding:16px; display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 1060 390" style="width:100%; height:100%;">
+            <!-- CITIZENS -->
+            <rect x="20" y="75" width="250" height="235" rx="12" fill="#FFFFFF" stroke="#0F1B2D" stroke-width="2"/>
+            <rect x="20" y="75" width="250" height="38" rx="10" fill="#0F1B2D"/>
+            <text x="38" y="100" fill="#14B8A6" font-size="14" font-weight="800">CITIZENS</text>
+            <text x="38" y="134" fill="#0F1B2D" font-size="12.5" font-weight="700">PK  citizen_id : INT (AUTO_INC)</text>
+            <text x="38" y="160" fill="#334155" font-size="12.5">name : VARCHAR(100)</text>
+            <text x="38" y="186" fill="#334155" font-size="12.5">UK  email : VARCHAR(150)</text>
+            <text x="38" y="212" fill="#334155" font-size="12.5">phone : VARCHAR(20) [len &ge; 10]</text>
+            <text x="38" y="238" fill="#334155" font-size="12.5">password_hash : VARCHAR(100)</text>
+            <text x="38" y="264" fill="#334155" font-size="12.5">address : VARCHAR(255)</text>
+            <text x="38" y="290" fill="#64748B" font-size="12">created_at : TIMESTAMP</text>
+
+            <!-- Connectors 1:N -->
+            <line x1="270" y1="145" x2="395" y2="105" stroke="#14B8A6" stroke-width="2.5"/>
+            <rect x="288" y="98" width="92" height="20" rx="4" fill="#FFFFFF"/>
+            <text x="334" y="112" text-anchor="middle" fill="#0D9486" font-size="11" font-weight="700">1:N CASCADE</text>
+            <line x1="270" y1="225" x2="395" y2="275" stroke="#FF6B6B" stroke-width="2.5"/>
+            <rect x="288" y="253" width="92" height="20" rx="4" fill="#FFFFFF"/>
+            <text x="334" y="267" text-anchor="middle" fill="#E54F4F" font-size="11" font-weight="700">1:N CASCADE</text>
+
+            <!-- COMPLAINTS -->
+            <rect x="395" y="18" width="305" height="175" rx="12" fill="#FFFFFF" stroke="#14B8A6" stroke-width="2"/>
+            <rect x="395" y="18" width="305" height="36" rx="10" fill="#14B8A6"/>
+            <text x="413" y="42" fill="#FFFFFF" font-size="14" font-weight="800">COMPLAINTS</text>
+            <text x="413" y="74" fill="#0F1B2D" font-size="12.5" font-weight="700">PK  complaint_id : INT</text>
+            <text x="413" y="98" fill="#0D9486" font-size="12.5" font-weight="700">FK  citizen_id &rarr; citizens(citizen_id)</text>
+            <text x="413" y="122" fill="#334155" font-size="12.5">subject : VARCHAR(200) | description : TEXT</text>
+            <text x="413" y="146" fill="#334155" font-size="12.5">status : Pending | In Progress | Resolved</text>
+            <text x="413" y="170" fill="#64748B" font-size="11.5">Indexes: idx_complaints_citizen, idx_complaints_status</text>
+
+            <!-- FEEDBACK -->
+            <rect x="395" y="212" width="305" height="160" rx="12" fill="#FFFFFF" stroke="#FF6B6B" stroke-width="2"/>
+            <rect x="395" y="212" width="305" height="36" rx="10" fill="#FF6B6B"/>
+            <text x="413" y="236" fill="#FFFFFF" font-size="14" font-weight="800">FEEDBACK</text>
+            <text x="413" y="268" fill="#0F1B2D" font-size="12.5" font-weight="700">PK  feedback_id : INT</text>
+            <text x="413" y="292" fill="#E54F4F" font-size="12.5" font-weight="700">FK  citizen_id &rarr; citizens(citizen_id)</text>
+            <text x="413" y="316" fill="#334155" font-size="12.5">rating : INT [CHECK BETWEEN 1 AND 5]</text>
+            <text x="413" y="340" fill="#334155" font-size="12.5">comment : TEXT | feedback_date : TIMESTAMP</text>
+            <text x="413" y="362" fill="#64748B" font-size="11.5">Index: idx_feedback_citizen</text>
+
+            <!-- SERVICES -->
+            <rect x="745" y="18" width="285" height="175" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+            <rect x="745" y="18" width="285" height="36" rx="10" fill="#F59E0B"/>
+            <text x="763" y="42" fill="#FFFFFF" font-size="14" font-weight="800">SERVICES</text>
+            <text x="763" y="74" fill="#0F1B2D" font-size="12.5" font-weight="700">PK  service_id : INT</text>
+            <text x="763" y="100" fill="#334155" font-size="12.5">service_name : VARCHAR(100)</text>
+            <text x="763" y="126" fill="#334155" font-size="12.5">department : VARCHAR(100)</text>
+            <text x="763" y="152" fill="#334155" font-size="12.5">description : TEXT</text>
+            <text x="763" y="176" fill="#334155" font-size="12">status : Active | Maintenance | Deprecated</text>
+
+            <!-- ADMINS -->
+            <rect x="745" y="212" width="285" height="160" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+            <rect x="745" y="212" width="285" height="36" rx="10" fill="#334155"/>
+            <text x="763" y="236" fill="#FFFFFF" font-size="14" font-weight="800">ADMINS (Schema Ready)</text>
+            <text x="763" y="268" fill="#0F1B2D" font-size="12.5" font-weight="700">PK  admin_id : INT</text>
+            <text x="763" y="294" fill="#334155" font-size="12.5">UK  username : VARCHAR(50)</text>
+            <text x="763" y="320" fill="#334155" font-size="12.5">name, email, password_hash</text>
+            <text x="763" y="346" fill="#64748B" font-size="12">role : VARCHAR(20) DEFAULT 'ADMIN'</text>
+        </svg>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; Database Design</span></div>
+</section>
+
+<!-- SLIDE 5: JDBC CONNECTIVITY & SECURITY -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">04 &middot; Database Connectivity &amp; Security</span>
+        <span class="slide-num">Slide 5 / 10</span>
+    </div>
+    <h2>JDBC Integration &amp; Security-by-Design</h2>
+    <p class="subtitle" style="margin-bottom:18px;">Clean Repository/DAO separation backed by parameterised JDBC and OWASP-aligned web security controls.</p>
+    <div class="grid-2">
+        <div class="card">
+            <h3>JDBC Connectivity Architecture</h3>
+            <ul>
+                <li><strong>Environment Configuration:</strong> <code>DatabaseConfig</code> loads <code>DB_URL</code>, <code>DB_USER</code>, and <code>DB_PASSWORD</code> from env vars &mdash; zero hardcoded secrets.</li>
+                <li><strong>Health Probing:</strong> <code>testConnection()</code> validates live connectivity with <code>Connection.isValid(2)</code> safely.</li>
+                <li><strong>4 Typed JDBC Repositories:</strong> <code>JdbcCitizenRepository</code>, <code>JdbcComplaintRepository</code>, <code>JdbcServiceRepository</code>, <code>JdbcFeedbackRepository</code>.</li>
+                <li><strong>Leak-Proof &amp; Injection-Free:</strong> 100% <code>PreparedStatement</code> with <code>try-with-resources</code> on Connection, Statement, and ResultSet; wraps <code>SQLException</code> in typed <code>DatabaseException</code>.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Application Security Controls</h3>
+            <ul>
+                <li><strong>Password Hashing:</strong> BCrypt (<code>at.favre.lib:bcrypt</code>, cost 12) with per-hash random salt and constant-time verification.</li>
+                <li><strong>CSRF Protection:</strong> <code>CSRFFilter</code> validates per-session 128-bit <code>SecureRandom</code> tokens in constant time on every POST request.</li>
+                <li><strong>Session &amp; IDOR Safety:</strong> <code>LoginServlet</code> rotates session IDs (<code>changeSessionId()</code>); <code>citizenId</code> is always read from session, never form input.</li>
+                <li><strong>XSS Escaping:</strong> Every JSP renders dynamic data through JSTL <code>&lt;c:out value="${...}"/&gt;</code>.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; Connectivity &amp; Security</span></div>
+</section>
+
+<!-- SLIDE 6: UI/UX DESIGN SYSTEM -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">05 &middot; UI/UX Design &amp; Aesthetics</span>
+        <span class="slide-num">Slide 6 / 10</span>
+    </div>
+    <h2>Unified Visual Identity Across Desktop &amp; Web</h2>
+    <p class="subtitle" style="margin-bottom:18px;">Consistent colour hierarchy, typography scale, and role-distinct accents shared by <code>UITheme.java</code> and <code>style.css</code>.</p>
+    <div class="grid-4" style="margin-bottom:20px;">
+        <div class="swatch">
+            <div class="swatch-color" style="background:linear-gradient(135deg,#0F1B2D,#182742);"></div>
+            <div class="swatch-info"><strong>Navy Gradient</strong><code>#0F1B2D &rarr; #182742</code><br>Sidebar &amp; Hero Panels</div>
+        </div>
+        <div class="swatch">
+            <div class="swatch-color" style="background:#14B8A6;"></div>
+            <div class="swatch-info"><strong>Teal Accent</strong><code>#14B8A6 / #0D9486</code><br>Primary CTAs &amp; Admin</div>
+        </div>
+        <div class="swatch">
+            <div class="swatch-color" style="background:#FF6B6B;"></div>
+            <div class="swatch-info"><strong>Coral Accent</strong><code>#FF6B6B</code><br>Citizen Portal &amp; Alerts</div>
+        </div>
+        <div class="swatch">
+            <div class="swatch-color" style="background:#F59E0B;"></div>
+            <div class="swatch-info"><strong>Amber &amp; Surface</strong><code>#F59E0B / #F4F6F9</code><br>Pending Pills &amp; Canvas</div>
+        </div>
+    </div>
+    <div class="grid-2" style="flex:0;">
+        <div class="card">
+            <h3>UX Ergonomics</h3>
+            <ul>
+                <li>Role-tailored portals (Teal for Administrator, Coral for Citizen).</li>
+                <li>KPI summary cards provide instant situational awareness on every screen.</li>
+                <li>Status badges (<code>Pending</code>, <code>In Progress</code>, <code>Resolved</code>) use semantic colour coding.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Accessibility &amp; Feedback</h3>
+            <ul>
+                <li>Post/Redirect/Get (PRG) with one-time flash success &amp; error banners.</li>
+                <li>Instant client-side table search and status filter chips.</li>
+                <li>Focus rings (3px teal glow) and clear validation messages.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; UI/UX Design</span></div>
+</section>
+
+<!-- SLIDE 7: SWING GUI SHOWCASE -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">06 &middot; Java Swing Desktop Application</span>
+        <span class="slide-num">Slide 7 / 10</span>
+    </div>
+    <h2>Desktop GUI (<code>smart-city-gui</code>)</h2>
+    <p class="subtitle" style="margin-bottom:18px;">Built with FlatLaf 3.5.2, custom-painted rounded cards, and non-blocking <code>SwingWorker</code> threads.</p>
+    <div class="grid-3" style="flex:1;">
+        <div class="card">
+            <h3>Launcher &amp; Role Auth</h3>
+            <ul>
+                <li>Split-screen welcome window with custom-painted <strong>Administrator</strong> and <strong>Citizen</strong> portal tiles.</li>
+                <li>Window drag support plus Minimize/Close title controls.</li>
+                <li>Keyboard Enter-to-submit login with background BCrypt verification.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Admin Dashboard</h3>
+            <ul>
+                <li>4 sidebar views: <strong>Citizens</strong>, <strong>Complaints</strong>, <strong>Feedback</strong>, and <strong>City Services</strong>.</li>
+                <li>Live KPI tiles for total Citizens, Complaints, and Feedback.</li>
+                <li>Table-row selection automatically pre-fills Update, Delete, and Status dialogs.</li>
+                <li>One-click <strong>Batch Triage Pending</strong> triggers <code>ComplaintProcessingExecutor</code>.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Citizen Dashboard</h3>
+            <ul>
+                <li>3 sidebar views: <strong>My Complaints</strong>, <strong>City Services</strong>, and <strong>Give Feedback</strong>.</li>
+                <li>Isolated citizen view &mdash; queries strictly by authenticated <code>citizenId</code>.</li>
+                <li>All JDBC operations execute inside <code>SwingWorker.doInBackground()</code> so the UI never freezes.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; Desktop GUI</span></div>
+</section>
+
+<!-- SLIDE 8: RESPONSIVE WEB APP -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">07 &middot; Responsive Web Application</span>
+        <span class="slide-num">Slide 8 / 10</span>
+    </div>
+    <h2>Jakarta Servlet 6 + JSP Responsive Web App</h2>
+    <p class="subtitle" style="margin-bottom:16px;">Full desktop-to-mobile responsiveness with shared sidebar navigation, citizen self-registration, and complete CRUD.</p>
+    <div class="grid-2">
+        <div class="card">
+            <h3>Servlet Routes &amp; Features</h3>
+            <table>
+                <thead><tr><th>Route</th><th>Methods</th><th>Responsibility</th></tr></thead>
+                <tbody>
+                    <tr><td><code>/login</code>, <code>/logout</code></td><td>GET, POST</td><td>Role login + session rotation</td></tr>
+                    <tr><td><code>/register</code></td><td>GET, POST</td><td>Public citizen self-registration</td></tr>
+                    <tr><td><code>/citizens</code></td><td>GET, POST</td><td>Admin CRUD (Add, Edit, Delete) + Search</td></tr>
+                    <tr><td><code>/complaints</code></td><td>GET, POST</td><td>Citizen filing, status filter, Admin triage</td></tr>
+                    <tr><td><code>/complaints/status</code></td><td>POST</td><td>Admin-only status updates</td></tr>
+                    <tr><td><code>/services</code>, <code>/feedback</code></td><td>GET, POST</td><td>Service catalog &amp; 1&ndash;5 feedback</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h3>Responsive Breakpoints &amp; UI Polish</h3>
+            <ul>
+                <li><strong>Desktop (&gt; 960px):</strong> Sticky 248px sidebar, split auth hero, 4-column KPI bar, and multi-column forms.</li>
+                <li><strong>Tablet (&le; 960px):</strong> Split auth stacks vertically; sidebar converts to an animated slide-over drawer with mobile topbar &amp; backdrop.</li>
+                <li><strong>Mobile (&le; 640px):</strong> 2-column forms collapse to single-column; data tables scroll cleanly inside <code>.table-responsive</code>.</li>
+                <li><strong>Shared Fragment:</strong> Unified <code>sidebar.jspf</code> dynamically adapts navigation to Admin vs Citizen across every page.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; Web Integration &amp; Responsiveness</span></div>
+</section>
+
+<!-- SLIDE 9: CONCURRENCY & TESTING -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="kicker">08 &middot; Code Quality, Concurrency &amp; Testing</span>
+        <span class="slide-num">Slide 9 / 10</span>
+    </div>
+    <h2>Thread Safety &amp; Automated JUnit 5 Verification</h2>
+    <p class="subtitle" style="margin-bottom:16px;">Automated tests verify OOP, validation, BCrypt, JDBC repositories (H2 MySQL mode), concurrency, and Servlet security.</p>
+    <div class="grid-4" style="margin-bottom:18px;">
+        <div class="stat-box"><div class="val">59</div><div class="lbl">Automated Tests</div></div>
+        <div class="stat-box amber"><div class="val">12</div><div class="lbl">Test Suites</div></div>
+        <div class="stat-box coral"><div class="val">0</div><div class="lbl">Failures / Skipped</div></div>
+        <div class="stat-box navy"><div class="val">H2 + Mockito</div><div class="lbl">Zero-Setup CI</div></div>
+    </div>
+    <div class="grid-2" style="flex:0;">
+        <div class="card">
+            <h3>Core &amp; Concurrency Test Coverage</h3>
+            <ul>
+                <li><code>OopInheritanceTest</code> &amp; <code>ValidatorTest</code> &mdash; abstraction, polymorphism, encapsulation, input rules.</li>
+                <li><code>PasswordHasherTest</code> &amp; <code>CitizenServiceAuthIntegrationTest</code> &mdash; BCrypt hashes, generic auth errors, CRUD.</li>
+                <li><code>Jdbc*RepositoryTest</code> &amp; <code>ComplaintServiceTest</code> &mdash; H2 MySQL-mode schema + cascades + admin auth checks.</li>
+                <li><code>ComplaintProcessingConcurrencyTest</code> &mdash; 100 concurrent tasks across 8 threads with <code>AtomicInteger</code> (0 lost updates).</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Web Security &amp; Servlet Test Coverage</h3>
+            <ul>
+                <li><code>CSRFUtilTest</code> &mdash; token generation, constant-time match, mismatch &amp; missing-session rejection.</li>
+                <li><code>LoginServletTest</code> &mdash; GET CSRF issuance, POST admin session rotation (<code>changeSessionId()</code>), failed auth error rendering.</li>
+                <li><code>ServletsAuthorizationTest</code> &mdash; 403 enforcement on citizen/admin boundaries, <code>AuthFilter</code> redirect, <code>CSRFFilter</code> 403 block.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer"><span>Smart City Management System</span><span>Review 2 &middot; Code Quality &amp; Testing</span></div>
+</section>
+
+<!-- SLIDE 10: TEAMWORK & ROADMAP -->
+<section class="slide dark">
+    <div class="slide-header">
+        <span class="kicker">09 &middot; Teamwork, Collaboration &amp; Next Steps</span>
+        <span class="slide-num">Slide 10 / 10</span>
+    </div>
+    <h2>Collaboration Workflow &amp; Review 3 Roadmap</h2>
+    <p class="subtitle" style="margin-bottom:20px;">Structured Git workflow, modular ownership, and clear milestones for final evaluation.</p>
+    <div class="grid-2">
+        <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.14); color:#fff;">
+            <h3 style="color:#14B8A6;">Teamwork &amp; Engineering Standards</h3>
+            <ul style="color:#CBD5E1;">
+                <li style="color:#CBD5E1;"><strong>Modular Ownership:</strong> Parallel development across <code>smart-city-core</code>, <code>smart-city-gui</code>, <code>smart-city-web</code>, and <code>database/</code>.</li>
+                <li style="color:#CBD5E1;"><strong>Collaboration Guide:</strong> Documented in <code>CONTRIBUTING.md</code> (branching, conventional commits, PR &amp; security checklist).</li>
+                <li style="color:#CBD5E1;"><strong>Reproducible Builds:</strong> Single <code>mvn clean package</code> produces shaded GUI JAR and Tomcat-ready WAR.</li>
+            </ul>
+        </div>
+        <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.14); color:#fff;">
+            <h3 style="color:#FF6B6B;">Roadmap for Next Review</h3>
+            <ul style="color:#CBD5E1;">
+                <li style="color:#CBD5E1;">Migrate admin auth from hardcoded hash to <code>admins</code> table via <code>JdbcAdminRepository</code>.</li>
+                <li style="color:#CBD5E1;">Add citizen self-service password reset UI backed by <code>CitizenService.changePassword()</code>.</li>
+                <li style="color:#CBD5E1;">Add server-side pagination and HTTPS cookie enforcement for production Tomcat deployment.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer">
+        <span>Thank You &middot; Team Exorcisms (Galgotias University)</span>
+        <span>Verified: mvn clean test &amp; mvn clean package PASS</span>
+    </div>
+</section>
+
+</body>
+</html>

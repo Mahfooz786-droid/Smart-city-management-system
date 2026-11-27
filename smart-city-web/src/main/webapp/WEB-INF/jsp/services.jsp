@@ -1,32 +1,42 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart City - Services</title>
+    <title>Smart City - City Services</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar navy">
-        <div class="brand teal">● SMART CITY</div>
-        <nav>
-            <a href="${pageContext.request.contextPath}/services" class="active">City Services</a>
-            <a href="${pageContext.request.contextPath}/complaints">My Complaints</a>
-            <a href="${pageContext.request.contextPath}/feedback">Give Feedback</a>
-            <form method="post" action="${pageContext.request.contextPath}/logout" style="margin-top:auto">
-                <input type="hidden" name="csrfToken" value="${csrfToken}">
-                <button type="submit" class="nav-logout">Logout</button>
-            </form>
-        </nav>
-        <div class="user-badge">${sessionScope['smartcity.user'].name} · Citizen</div>
-    </aside>
+    <%@ include file="/WEB-INF/jsp/fragments/sidebar.jspf" %>
     <main>
-        <h1>City Services</h1>
-        <p class="muted">Available municipal services offered by the city</p>
-        <div class="services-grid">
+        <div class="page-header">
+            <div>
+                <h1>City Services</h1>
+                <p class="muted">Municipal services and live departmental availability</p>
+            </div>
+            <input type="search" class="search-input" placeholder="Filter services or department..." oninput="filterServices(this.value)">
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Services</div>
+                <div class="kpi-value">${fn:length(services)}</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-label">Active</div>
+                <div class="kpi-value">${activeCount}</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Maintenance / Other</div>
+                <div class="kpi-value">${maintenanceCount}</div>
+            </div>
+        </div>
+
+        <div class="services-grid" id="services-grid">
             <c:forEach var="s" items="${services}">
                 <div class="service-card">
                     <div class="service-name"><c:out value="${s.name}"/></div>
@@ -38,5 +48,13 @@
         </div>
     </main>
 </div>
+<script>
+function filterServices(q) {
+    var term = q.toLowerCase();
+    document.querySelectorAll('#services-grid .service-card').forEach(function(card) {
+        card.style.display = card.textContent.toLowerCase().includes(term) ? '' : 'none';
+    });
+}
+</script>
 </body>
 </html>

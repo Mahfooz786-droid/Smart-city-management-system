@@ -19,26 +19,28 @@ The submission satisfies **both** college rubrics — the **Java GUI-Based rubri
 ## 2. Features
 
 ### Citizen-facing
+- Self-register a new citizen account (`/register` in web app, with server-side validation and BCrypt hashing)
 - Register a complaint (subject + description) — status starts as **Pending**
-- View only your own complaints
+- View only your own complaints (with status filter chips and live search)
 - Browse the city services catalog
 - Submit a rating (1–5) + comment piece of feedback
 
 ### Admin-facing (admin login only)
-- List all citizens
-- Add / update / delete a citizen (deletion cascades to their complaints + feedback)
-- View all complaints across all citizens (with citizen name denormalised)
+- List, search, add, update, and delete citizens (deletion cascades to their complaints + feedback)
+- View all complaints across all citizens (with citizen name denormalised, status filters, and KPI summary cards)
+- Run concurrent **Batch Triage** on pending complaints via `ComplaintProcessingExecutor`
 - Update any complaint's status (Pending → In Progress → Resolved)
-- View all feedback submitted by citizens
+- View all city services and citizen feedback (with average rating KPI)
 
 ### Cross-cutting
+- Responsive web UI (`style.css` breakpoints at `960px` and `640px` with mobile slide-out drawer and scrollable tables)
 - BCrypt-hashed passwords (cost 12)
 - Session-based auth with session-fixation protection (`changeSessionId` on login)
 - CSRF protection on every state-changing form
 - Server-side input validation (email format, 10-digit phone, rating range 1–5, etc.)
 - All JDBC ops use `PreparedStatement` + try-with-resources — no resource leaks, no SQL injection
 - All long-running DB ops run off the Swing EDT via `SwingWorker`
-- All long-running web ops would normally block a Tomcat thread; the design uses the service-layer abstractions so request handlers stay short
+- Database connectivity probe (`DatabaseConfig.testConnection()`) and shared thread-pool complaint triage (`ComplaintProcessingExecutor`)
 
 ---
 
@@ -219,13 +221,12 @@ mvn -pl smart-city-gui -am package
 mvn -pl smart-city-core test -Dtest=ComplaintProcessingConcurrencyTest
 ```
 
-**Verified build status (this submission):**
-- `mvn clean test` → BUILD SUCCESS, 53 tests, 0 failures, 0 errors, 0 skipped
-- `mvn package` → BUILD SUCCESS, 4 artifacts produced:
-  - `smart-city-core-1.0.0.jar` (50 KB)
-  - `smart-city-gui.jar` (5.4 MB, executable shaded JAR)
-  - `smart-city-web.war` (7.5 MB, deployable to Tomcat 10.1+)
-  - `original-smart-city-gui.jar` (intermediate, ignore)
+**Verified build status (Review 2 submission):**
+- `mvn clean test` → `BUILD SUCCESS`, **59 tests** (46 in `smart-city-core` + 13 in `smart-city-web`), 0 failures, 0 errors, 0 skipped
+- `mvn clean package` → `BUILD SUCCESS`, artifacts produced:
+  - `smart-city-core/target/smart-city-core-1.0.0.jar`
+  - `smart-city-gui/target/smart-city-gui.jar` (executable shaded JAR)
+  - `smart-city-web/target/smart-city-web.war` (deployable to Tomcat 10.1+)
 
 ---
 
@@ -270,31 +271,36 @@ Tomcat auto-deploys the WAR on startup. The application's `welcome-file` is `log
 ### Public
 | Method | Path                  | Behaviour |
 |--------|-----------------------|-----------|
-| GET    | `/login`              | Renders the login form (issues a CSRF token) |
-| POST   | `/login`              | Authenticates admin OR citizen, redirects to /citizens or /complaints |
-| POST   | `/logout`             | Invalidates the session, redirects to /login |
+| GET    | `/login`              | Renders the role-aware login form (issues a CSRF token) |
+| POST   | `/login`              | Authenticates admin OR citizen, rotates session ID, redirects |
+| GET    | `/register`           | Renders the citizen self-registration form |
+| POST   | `/register`           | Creates a new citizen account with BCrypt hash and redirects to `/login` |
+| POST   | `/logout`             | Invalidates the session, redirects to `/login` |
 
 ### Authenticated (any role)
 | Method | Path                  | Behaviour |
 |--------|-----------------------|-----------|
-| GET    | `/complaints`         | Admin: all complaints. Citizen: only their own |
-| POST   | `/complaints`         | Citizen-only: register a new complaint (citizenId from session, never the form) |
-| GET    | `/services`           | Lists all city services |
-| GET    | `/feedback`           | Admin: list all feedback. Citizen: render the submission form |
+| GET    | `/complaints`         | Admin: all complaints (supports `?status=`). Citizen: only their own |
+| POST   | `/complaints`         | Citizen: register complaint. Admin (`action=triage`): run batch triage pool |
+| GET    | `/services`           | Lists all city services (adapts sidebar to Admin or Citizen) |
+| GET    | `/feedback`           | Admin: list all feedback + avg rating. Citizen: render the submission form |
 | POST   | `/feedback`           | Citizen-only: submit a new piece of feedback |
 
 ### Admin-only
 | Method | Path                          | Behaviour |
 |--------|-------------------------------|-----------|
-| GET    | `/citizens`                   | Lists all citizens |
-| POST   | `/citizens`                   | Adds a new citizen |
+| GET    | `/citizens`                   | Lists all citizens with KPIs and search |
+| POST   | `/citizens`                   | Add (`action=add`), update (`action=update`), or delete (`action=delete`) citizen |
 | POST   | `/complaints/status`          | Updates a complaint's status (Pending/In Progress/Resolved) |
 
 ---
 
-## 12. Screenshots
+## 12. Review 2 Presentation, Architecture & Collaboration Docs
 
-Live screenshots of the Java Swing GUI are in the `download/shots/` folder (rendered via Xvfb in a headless build environment). The web module can be visually inspected by deploying the WAR to a local Tomcat as described in section 10.
+- **Presentation Deck (PDF & HTML):** [`docs/presentation/SmartCity_Review2_Presentation.pdf`](docs/presentation/SmartCity_Review2_Presentation.pdf) ([HTML source](docs/presentation/SmartCity_Review2_Presentation.html))
+- **Architecture, ER Diagram & UI/UX Spec:** [`docs/ARCHITECTURE_AND_DB.md`](docs/ARCHITECTURE_AND_DB.md)
+- **Teamwork & Collaboration Guide:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Rubric Compliance Mapping:** [`RUBRIC.md`](RUBRIC.md)
 
 ---
 
@@ -334,12 +340,17 @@ See [RUBRIC.md](RUBRIC.md) for the full mapping of every rubric requirement to s
 ## Final Folder Structure
 
 ```
-smart-city-management-system/         (preserved original Java project, for reference)
-smart-city/                            (NEW Maven multi-module project)
+Smart-city-management-system/
 ├── pom.xml                            (root parent POM, dependencyManagement)
-├── README.md                          (this file)
+├── README.md                          (setup, architecture, routes, build guide)
 ├── RUBRIC.md                          (rubric compliance table)
+├── CONTRIBUTING.md                    (teamwork, branching, PR & code quality checklist)
 ├── .gitignore
+├── docs/
+│   ├── ARCHITECTURE_AND_DB.md         (Mermaid architecture + ER diagrams + UI/UX spec)
+│   └── presentation/
+│       ├── SmartCity_Review2_Presentation.html
+│       └── SmartCity_Review2_Presentation.pdf
 ├── database/
 │   ├── schema.sql                     (FKs, constraints, indexes)
 │   └── seed.sql                       (BCrypt-hashed demo passwords)
@@ -349,30 +360,30 @@ smart-city/                            (NEW Maven multi-module project)
 │       ├── main/java/com/smartcity/
 │       │   ├── model/      Person, Citizen, Administrator, Complaint, CityService, Feedback, UserOperations
 │       │   ├── interfaces/ 4 repository contracts
-│       │   ├── dao/         4 JDBC repositories + DatabaseInitializer
-│       │   ├── service/     6 service classes + Validator
-│       │   ├── exception/   6 custom exceptions
+│       │   ├── dao/        4 JDBC repositories + DatabaseInitializer
+│       │   ├── service/    6 service classes + Validator
+│       │   ├── exception/  6 custom exceptions
 │       │   ├── concurrency/ ComplaintProcessing, ComplaintProcessingExecutor
-│       │   ├── security/    PasswordHasher
-│       │   ├── config/      DatabaseConfig (env vars)
-│       │   └── util/         SessionUser
+│       │   ├── security/   PasswordHasher
+│       │   ├── config/     DatabaseConfig (env vars + testConnection)
+│       │   └── util/       SessionUser
 │       ├── main/resources/com/smartcity/schema.sql
 │       └── test/
-│           ├── java/com/smartcity/   (9 JUnit test classes, 46 tests)
+│           ├── java/com/smartcity/   (9 JUnit 5 test classes, 46 tests)
 │           └── resources/com/smartcity/seed.sql
 ├── smart-city-gui/                    (Java Swing desktop, executable JAR)
 │   ├── pom.xml
-│   └── src/main/java/com/smartcity/ui/ (Main + 5 frames + UITheme + GuiContext)
+│   └── src/main/java/com/smartcity/ui/ (Main + 4 frames + UITheme + GuiContext)
 └── smart-city-web/                    (Jakarta Servlet 6 + JSP, WAR)
     ├── pom.xml
     └── src/
         ├── main/java/com/smartcity/web/
-        │   ├── controller/ 6 Servlets
-        │   ├── filter/      AuthFilter, CSRFFilter
-        │   └── util/         SessionUtil, CSRFUtil, WebContext
+        │   ├── controller/ 8 Servlets (incl. RegisterServlet)
+        │   ├── filter/     AuthFilter, CSRFFilter
+        │   └── util/       SessionUtil, CSRFUtil, WebContext
         ├── main/webapp/
         │   ├── WEB-INF/web.xml
-        │   ├── WEB-INF/jsp/ 7 JSPs (login, citizens, complaints, services, feedback-form, feedback-list, error)
-        │   └── css/style.css
-        └── test/java/com/smartcity/web/  (2 test classes, 7 tests)
+        │   ├── WEB-INF/jsp/ (8 JSPs + shared fragments/sidebar.jspf)
+        │   └── css/style.css (responsive breakpoints <=960px, <=640px)
+        └── test/java/com/smartcity/web/  (3 test classes, 13 tests)
 ```

@@ -53,13 +53,19 @@ public class ComplaintProcessingExecutor implements AutoCloseable {
             futures.add(pool.submit(t));
         }
 
-        boolean allDone = pool.awaitTermination(timeout, unit);
-        // awaitTermination with a fixed pool that was never shut down returns false;
-        // use a per-future check instead.
+        long deadlineNanos = System.nanoTime() + unit.toNanos(Math.max(0L, timeout));
         boolean allDoneByFuture = true;
         for (Future<?> f : futures) {
+            long remainingNanos = deadlineNanos - System.nanoTime();
+            if (remainingNanos <= 0L && !f.isDone()) {
+                f.cancel(true);
+                allDoneByFuture = false;
+                continue;
+            }
             try {
-                f.get();
+                f.get(Math.max(0L, remainingNanos), TimeUnit.NANOSECONDS);
+            } catch (InterruptedException e) {
+                throw e;
             } catch (Exception e) {
                 allDoneByFuture = false;
             }

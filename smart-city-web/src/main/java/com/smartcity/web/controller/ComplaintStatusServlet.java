@@ -32,15 +32,16 @@ public class ComplaintStatusServlet extends HttpServlet {
             int complaintId = Integer.parseInt(req.getParameter("complaintId"));
             Complaint.Status newStatus = Complaint.Status.fromDb(req.getParameter("status"));
             WebContext.services().complaintService().updateStatus(complaintId, newStatus, true);
+            SessionUtil.setFlashSuccess(req, "Complaint #" + complaintId + " status updated to " + newStatus.dbValue() + ".");
             resp.sendRedirect(req.getContextPath() + "/complaints");
         } catch (NumberFormatException ex) {
-            req.setAttribute("error", "Invalid complaint id.");
-            req.getRequestDispatcher("/WEB-INF/jsp/error.jsp").forward(req, resp);
+            SessionUtil.setFlashError(req, "Invalid complaint ID.");
+            resp.sendRedirect(req.getContextPath() + "/complaints");
         } catch (AuthorizationException ex) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
         } catch (SmartCityException ex) {
-            req.setAttribute("error", ex.getMessage());
-            req.getRequestDispatcher("/WEB-INF/jsp/error.jsp").forward(req, resp);
+            SessionUtil.setFlashError(req, ex.getMessage());
+            resp.sendRedirect(req.getContextPath() + "/complaints");
         }
     }
 }

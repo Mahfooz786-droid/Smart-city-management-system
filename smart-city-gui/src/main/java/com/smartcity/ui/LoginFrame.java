@@ -42,6 +42,7 @@ public class LoginFrame extends JFrame {
         tag.setForeground(Color.WHITE);
         tag.setOpaque(false);
         tag.setEditable(false);
+        tag.setFocusable(false);
         tag.setLineWrap(true);
 
         JTextArea blurb = new JTextArea(
@@ -51,6 +52,7 @@ public class LoginFrame extends JFrame {
         blurb.setForeground(new Color(0xCB, 0xD5, 0xE1));
         blurb.setOpaque(false);
         blurb.setEditable(false);
+        blurb.setFocusable(false);
         blurb.setLineWrap(true);
         blurb.setWrapStyleWord(true);
         blurb.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
@@ -90,12 +92,13 @@ public class LoginFrame extends JFrame {
         back.setHorizontalAlignment(SwingConstants.LEFT);
         back.addActionListener(e -> {
             dispose();
-            new Main().main(new String[0]); // re-launch
-            // Note: calling main() starts a new launcher; we keep the original
-            // process. For a cleaner restart pattern one would store the
-            // previous frame, but for an educational GUI this is sufficient.
+            Main.showLauncher();
         });
-        right.add(back, gbc);
+        JPanel topRow = new JPanel(new BorderLayout());
+        topRow.setOpaque(false);
+        topRow.add(back, BorderLayout.WEST);
+        topRow.add(UITheme.windowControls(this), BorderLayout.EAST);
+        right.add(topRow, gbc);
 
         gbc.gridy++; gbc.insets = new Insets(20, 0, 4, 0);
         JLabel title = new JLabel("Administrator Login");
@@ -151,6 +154,7 @@ public class LoginFrame extends JFrame {
         setLayout(new BorderLayout());
         add(left, BorderLayout.WEST);
         add(right, BorderLayout.CENTER);
+        UITheme.enableWindowDrag(this, left);
     }
 
     /**

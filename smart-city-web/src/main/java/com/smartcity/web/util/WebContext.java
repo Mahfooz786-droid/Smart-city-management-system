@@ -1,5 +1,6 @@
 package com.smartcity.web.util;
 
+import com.smartcity.concurrency.ComplaintProcessingExecutor;
 import com.smartcity.config.DatabaseConfig;
 import com.smartcity.service.AdminAuthService;
 import com.smartcity.service.ServiceFactory;
@@ -17,6 +18,7 @@ public final class WebContext {
 
     private static volatile ServiceFactory services;
     private static volatile AdminAuthService adminAuth;
+    private static volatile ComplaintProcessingExecutor triageExecutor;
 
     private WebContext() {}
 
@@ -40,5 +42,17 @@ public final class WebContext {
             }
         }
         return adminAuth;
+    }
+
+    /** Shared thread-pool executor for asynchronous complaint triage jobs. */
+    public static ComplaintProcessingExecutor triageExecutor() {
+        if (triageExecutor == null) {
+            synchronized (WebContext.class) {
+                if (triageExecutor == null) {
+                    triageExecutor = new ComplaintProcessingExecutor(4);
+                }
+            }
+        }
+        return triageExecutor;
     }
 }
