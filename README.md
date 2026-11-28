@@ -181,7 +181,7 @@ The `DatabaseConfig` class reads from environment variables. **No credentials ar
 
 | Variable | Required? | Example |
 |----------|-----------|---------|
-| `DB_URL` / `SUPABASE_DB_URL` | recommended (falls back to `jdbc:postgresql://localhost:5432/smart_city?sslmode=prefer`) | `jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require` |
+| `DB_URL` / `SUPABASE_DB_URL` | recommended (falls back to `jdbc:postgresql://localhost:5432/smart_city?sslmode=prefer`) | `jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require` |
 | `DB_USER` / `SUPABASE_DB_USER` | recommended (falls back to `postgres`) | `postgres.nvqfezxhlvesomgaqlbn` |
 | `DB_PASSWORD` / `SUPABASE_DB_PASSWORD` | recommended (falls back to empty) | the Supabase database password |
 
@@ -195,7 +195,7 @@ Copy `.env.example` to `.env` and fill it in, or export the variables directly.
 For Tomcat, set these in `$CATALINA_BASE/bin/setenv.sh`:
 
 ```bash
-export DB_URL="jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require"
+export DB_URL="jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require"
 export DB_USER="postgres.nvqfezxhlvesomgaqlbn"
 export DB_PASSWORD="your-supabase-db-password"
 ```
@@ -336,7 +336,7 @@ Tomcat auto-deploys the WAR on startup. The application's `welcome-file` is `log
 ## 14. Known Limitations
 
 1. **Admin credentials are hardcoded in `AdminAuthService.java`.** This preserves backward compatibility with the original project's `LoginFrame` (admin / admin123). The hash is BCrypt, not plaintext, but the credentials are still in source code. The `admins` table in `schema.sql` is provided as a placeholder; migrating admin accounts to the database requires implementing a `JdbcAdminRepository` and swapping `AdminAuthService`'s internals. The migration point is documented in `AdminAuthService.java` itself.
-2. **The original `Smart-city-management-system` project (preserved at the repo root for reference) contains a hardcoded MySQL password (`Mahfooz@786`) in `src/com/smartcity/dao/DatabaseConnection.java`.** This credential is exposed in Git history. **You MUST rotate this MySQL password immediately.** The new Maven project does NOT contain this password — it reads from env vars.
+2. **The original `Smart-city-management-system` project is preserved on the `main` branch as `legacy-project/`, and it contains a hardcoded MySQL password (`Mahfooz@786`) in `src/com/smartcity/dao/DatabaseConnection.java`.** This credential is exposed in that branch's Git history. **You MUST rotate this MySQL password immediately** (or delete the `main` branch). The Maven project on this branch contains no such credential — it reads everything from environment variables.
 3. **No HTTPS enforcement in the web module.** The `web.xml` sets `<secure>false</secure>` on the session cookie. Set this to `true` once Tomcat is fronted by HTTPS (or use Tomcat's `RemoteIpValve` + a reverse proxy).
 4. **No pagination on admin list views.** The current `/citizens` and `/feedback` JSPs render every row in one page. For datasets beyond a few thousand rows this would need pagination + server-side sorting.
 5. **No password reset flow.** Citizens cannot currently reset their own password. The `CitizenService.changePassword` method exists, but there is no UI for it yet.

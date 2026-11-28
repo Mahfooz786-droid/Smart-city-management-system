@@ -22,7 +22,7 @@ tool through the Supabase MCP server.
 Or from a terminal with `psql` installed:
 
 ```bash
-export SUPABASE_DB_URL="postgresql://postgres.nvqfezxhlvesomgaqlbn:YOUR-PASSWORD@aws-0-ap-south-1.pooler.supabase.com:5432/postgres"
+export SUPABASE_DB_URL="postgresql://postgres.nvqfezxhlvesomgaqlbn:YOUR-PASSWORD@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres"
 psql "$SUPABASE_DB_URL" -f database/schema.sql
 psql "$SUPABASE_DB_URL" -f database/seed.sql
 ```
@@ -38,9 +38,13 @@ Supabase Dashboard → **Project Settings → Database → Connection string**:
 
 | Mode | Host / port | Use it for |
 |------|-------------|------------|
-| Direct connection | `db.nvqfezxhlvesomgaqlbn.supabase.co:5432` | `psql`, migrations, admin work |
-| Session pooler | `aws-0-<region>.pooler.supabase.com:5432` | IPv4-only networks (Render, Railway, campus Wi-Fi) |
-| Transaction pooler | `aws-0-<region>.pooler.supabase.com:6543` | The GUI JAR and the Tomcat WAR |
+| Direct connection | `db.nvqfezxhlvesomgaqlbn.supabase.co:5432` | IPv6 networks only — this hostname has **no A record** on IPv4-only networks (verified from a plain IPv4 host: NXDOMAIN) |
+| Session pooler | `aws-1-ap-southeast-1.pooler.supabase.com:5432` | IPv4-only networks; migrations that need one session |
+| Transaction pooler | `aws-1-ap-southeast-1.pooler.supabase.com:6543` | The GUI JAR and the Tomcat WAR (what this project uses) |
+
+> The project is hosted in **ap-southeast-1** behind the **aws-1** pooler. Older Supabase docs
+> show `aws-0-<region>` — that host resolves *"tenant/user not found"* for this project. Always
+> copy the exact host from **Settings → Database → Connection pooling**.
 
 The database password is the one you chose when the project was created; it is
 **not** your dashboard password. Reset it in *Project Settings → Database →
@@ -54,7 +58,7 @@ The app reads environment variables and never stores credentials in source.
 
 ```bash
 # .env is git-ignored; .env.example shows every variable
-export DB_URL="jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require"
+export DB_URL="jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require"
 export DB_USER="postgres.nvqfezxhlvesomgaqlbn"
 export DB_PASSWORD="your-supabase-db-password"
 ```
@@ -163,6 +167,8 @@ and read logs directly against this project instead of guessing.
 |---------|-------------|
 | `FATAL: password authentication failed` | Dashboard password ≠ database password. Reset it under *Project Settings → Database*. |
 | `The connection attempt failed` / timeout | Project paused (free tier pauses after inactivity) — restore it in the dashboard. |
+| `FATAL: tenant/user "postgres.<ref>" not found` | Wrong pooler **region/prefix** (e.g. `aws-0-ap-south-1` for a project that lives in `aws-1-ap-southeast-1`). Copy the host from the dashboard. |
+| `could not translate host name db.<ref>.supabase.co` | Direct connections are IPv6-only on newer projects; use the pooler host instead. |
 | `No suitable driver found for jdbc:postgresql` | The `postgresql` dependency was not shaded into the JAR/WAR — rebuild with `mvn clean package`. |
 | `SSL required` | The URL lost `sslmode=require` (e.g. an odd query string) — add it back explicitly. |
 | `relation "citizens" does not exist` | `schema.sql` was never applied to that project, or you are pointed at a different database/branch. |

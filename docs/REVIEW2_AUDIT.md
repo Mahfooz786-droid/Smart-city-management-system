@@ -54,6 +54,8 @@ service layer, never a deployed WAR.
 | 2 | **JDBC driver never registered inside a servlet container.** `DriverManager` resolves drivers with the system class loader, which cannot see `WEB-INF/lib`, so the WAR failed with `No suitable driver found for jdbc:postgresql://…` even though the driver JAR was packaged. | **Every database page 500 when deployed** — the app only ever "worked" in unit tests. | `DatabaseConfig` now loads the driver explicitly in a static block (`Class.forName("org.postgresql.Driver")`, name as a string so H2-only test runs still compile and pass). |
 | 3 | **No visible connectivity indicator** although the docs described one. | Reviewers cannot see that DB connectivity is real. | Both login screens now show a live pill ("● PostgreSQL connected · host:port/db", amber/grey on failure) probed on a `SwingWorker` so the EDT never blocks; `DatabaseConfig.describeTarget()` supplies a password-free label. |
 
+| 4 | **The pooler host shipped in the docs was wrong.** `.env.example`, README §7 and the setup guide pointed at `aws-0-ap-south-1.pooler.supabase.com`; this project lives behind `aws-1-ap-southeast-1`, and `db.<ref>.supabase.co` has no IPv4 record, so the documented string could never connect ("tenant/user not found"). | Anyone following the README could not reach the database. | Corrected to the live host in all three documents, with the symptom documented in the troubleshooting table. |
+
 The README's "Verified build status" previously claimed a successful `mvn clean package` and a
 working deploy. That was true of the build, not of the running WAR. It is now true of both:
 the WAR was deployed to Tomcat 10.1.34 and every flow was exercised (§4.3).
@@ -81,8 +83,8 @@ No business rule, controller, JSP or test was rewritten for the database change.
 
 ### 4.2 New evidence for "database connectivity"
 
-- `database/schema.sql` + `database/seed.sql` applied cleanly through `psql` and through the
-  Supabase SQL Editor path described in `docs/SUPABASE_SETUP.md`.
+- `database/schema.sql` + `database/seed.sql` applied cleanly to the hosted project through `psql`
+  over the pooler (the same SQL works in the Supabase SQL Editor).
 - New opt-in test `PostgresConnectivityTest` — skipped in a normal `mvn test`, run with
   `-Dtest.db.postgres.url=…`: applies schema + seed, asserts 5 citizens / 6 services / 5 complaints /
   4 feedback rows, that the identity sequence continues past the seeded ids, that `ON DELETE CASCADE`
@@ -90,9 +92,11 @@ No business rule, controller, JSP or test was rewritten for the database change.
 - 10 new unit tests (`DatabaseConfigTest`) cover URI normalisation, credential extraction,
   TLS enforcement and the "never show the password" status label.
 
-### 4.3 End-to-end run (Tomcat 10.1.34 + PostgreSQL 16)
+### 4.3 End-to-end run — hostile check: **Tomcat 10.1.34 → hosted Supabase**
 
-Every flow was driven over HTTP with a real session and then confirmed directly in the database:
+The WAR was deployed to Tomcat pointed at the **hosted Supabase project** (PostgreSQL 17.12,
+`aws-1-ap-southeast-1` pooler, TLS, transaction mode), the schema and seed were applied over `psql`,
+and every flow was driven over HTTP with a real session, then read back out of the hosted database:
 
 | Flow | Result |
 |---|---|
@@ -106,12 +110,20 @@ Every flow was driven over HTTP with a real session and then confirmed directly 
 | Delete-cascade, unique email, rating CHECK | enforced by PostgreSQL |
 
 ```text
+-- read back from the hosted Supabase project after the run
+ citizens | complaints | feedback | services
+----------+------------+----------+----------
+        6 |          6 |        5 |        6
+
  complaint_id |          subject          |   status
 --------------+---------------------------+-------------
-            1 | Street light not working  | Resolved
+            1 | Street light not working  | Resolved     <- updated through the UI
             3 | Pothole on Marine Drive   | Pending
             6 | Broken footpath tiles     | Pending      <- filed through the UI
 ```
+
+That is the whole path a reviewer exercises: browser → Tomcat → JDBC/TLS → Supabase Postgres →
+rows visible in the project's own Table Editor.
 
 ---
 
