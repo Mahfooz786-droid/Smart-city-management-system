@@ -166,7 +166,34 @@ Responsiveness — the same page at 390 px (drawer + 2-up KPI grid + scrolling t
 
 ---
 
-## 7. Rating
+## 7. Route verification matrix (published build, hosted Supabase)
+
+A clean clone of the published branch was built (`mvn clean package`), the WAR deployed to Tomcat
+10.1.34 pointed at the hosted Supabase project, and every route plus every error path was driven
+with real sessions. **26 checks, 0 HTTP 500s, 0 invalid rows in the database.**
+
+| Check | Expected | Result |
+|---|---|---|
+| `GET /login`, `GET /register` | 200 | ✅ |
+| `GET /complaints` without a session | 302 → `/login` | ✅ |
+| `GET /unknown` | 404 | ✅ |
+| `POST /login` with no CSRF token | 403 | ✅ |
+| `POST /login` with a wrong password | error message on the form | ✅ |
+| Admin login | 302 → dashboard | ✅ |
+| Admin `GET /complaints`, `/citizens`, `/services`, `/feedback`, `?status=` filters | 200 | ✅ |
+| Admin status update (valid) | 302 + success banner | ✅ |
+| Admin status update (id 999999) | flash "Complaint id=999999 was not updated (not found)" | ✅ |
+| Admin batch triage | 302, concurrency pool runs | ✅ |
+| Admin add citizen (duplicate email) | flash "already exists" | ✅ |
+| Citizen login, `GET /complaints`, `GET /feedback` form | 200 | ✅ |
+| Citizen `POST /feedback` rating 9 | flash "rating must be between 1 and 5", nothing stored (`max(rating)=5`) | ✅ |
+| Citizen `POST /complaints` blank subject | flash "Subject is required.", nothing stored (`blank_subject_rows=0`) | ✅ |
+| Citizen `GET /citizens` | 403 (admin-only, filter-level) | ✅ *(`403` page is blunt — a redirect would be friendlier; cosmetic)* |
+| `POST /logout`, then `GET /complaints` | 302 → `/login` | ✅ |
+
+---
+
+## 8. Rating
 
 ### Java Web-Based rubric
 
