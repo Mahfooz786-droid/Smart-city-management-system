@@ -63,6 +63,14 @@ html, body {
 .split .form-panel h3 { font-size: 14px; color: var(--text-muted); font-weight: 400; margin: 0 0 28px 0; }
 .login-form { display: flex; flex-direction: column; gap: 14px; max-width: 400px; width: 100%; }
 .login-form .field { display: flex; flex-direction: column; gap: 6px; }
+
+/* Password-policy hint under the registration field */
+.field-hint {
+    margin: 2px 0 0 2px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #64748B;
+}
 .login-form label { font-size: 11px; color: var(--text-muted); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
 .login-form input, .login-form select, .login-form textarea {
     padding: 12px 14px;

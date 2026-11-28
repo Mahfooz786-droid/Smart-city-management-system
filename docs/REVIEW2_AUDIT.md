@@ -17,7 +17,7 @@ has been migrated from MySQL to **Supabase (PostgreSQL)**.
 
 | | Before | After |
 |---|---|---|
-| `mvn clean test` | 59 tests, green | **82 tests, green** (+1 opt-in live-DB test) |
+| `mvn clean test` | 59 tests, green | **87 tests, green** (+1 opt-in live-DB test) |
 | `/complaints` (admin & citizen) | **HTTP 500** | renders, filters, status updates |
 | `/services` (admin & citizen) | **HTTP 500** | renders |
 | Deployed WAR on Tomcat | **every DB page 500** (`No suitable driver`) | full CRUD verified |
@@ -207,8 +207,8 @@ path. That is implemented and verified against the hosted project:
   front-ends (`GuiContext.init`, `AdminBootstrapListener`).
 - Verified on the hosted database: fresh boot with no variables → deployment aborts with a clear
   message; weak password → deployment aborts naming the policy; valid values → exactly one
-  `root.admin` row (`$2a$12$…`), login works, the old `admin` / `admin123` is rejected, and a
-  later restart without the password still boots.
+  `root.admin` row (`$2a$12$…`), login works, the old known default is rejected, and a later
+  restart without the password still boots.
 
 ---
 

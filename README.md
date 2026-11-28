@@ -162,20 +162,22 @@ Project URL: `https://nvqfezxhlvesomgaqlbn.supabase.co` · Project ref: `nvqfezx
 
 The `seed.sql` file creates 5 demo citizens (with BCrypt-hashed passwords), 5 complaints, 4 feedback entries and 6 city services. Schema details, the ER diagram and the RLS notes are in [`docs/ARCHITECTURE_AND_DB.md`](docs/ARCHITECTURE_AND_DB.md); step-by-step Supabase setup (MCP server, connection strings, troubleshooting) is in [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
-### Demo credentials
+### Accounts: first admin + citizen self-registration
 
-**Administrators:** there is no admin account in `seed.sql` and no credential in the source. The
-first administrator is created once, at startup, from `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD`
-(see §7). Every later start reuses that account.
+There are **no demo credentials in this repository** — no admin row is seeded and no seeded citizen
+has a published password.
 
-| Role   | Username / Email        | Password    |
-|--------|-------------------------|-------------|
-| Admin  | your `ADMIN_USERNAME`   | your `ADMIN_INITIAL_PASSWORD` (min 12 chars, upper/lower/digit/symbol) |
-| Citizen | `aarav@example.com`   | `password1` |
-| Citizen | `priya@example.com`   | `password2` |
-| Citizen | `rahul@example.com`   | `password3` |
-| Citizen | `anjali@example.com`   | `password4` |
-| Citizen | `vikram@example.com`   | `password5` |
+- **Administrator** — created once at startup from `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD`
+  (see §7). Pick the values yourself; the password is BCrypt-hashed at cost 12 and the account row
+  is the only copy. The two variables are ignored on every later start.
+- **Citizens** — self-register at `/register` (web) or *Citizen → Register* (desktop). Registration
+  enforces the strength policy below, so no account can be created with a guessable password.
+- **Demo citizens in `seed.sql`** carry random, per-deployment passwords that are intentionally not
+  written down anywhere. Use self-registration for a demo account instead of hunting for one.
+
+Password policy (citizens 10+, administrators 12+): an uppercase letter, a lowercase letter, a
+digit, a symbol, and no well-known word or sequence — `PasswordPolicy` rejects defaults and their
+numbered variants, so browser breach warnings have nothing to match.
 
 ---
 
@@ -259,7 +261,7 @@ mvn -pl smart-city-core test -Dtest=ComplaintProcessingConcurrencyTest
 ```
 
 **Verified build status (Review 2 submission):**
-- `mvn clean test` → `BUILD SUCCESS`, **82 tests executed** (69 in `smart-city-core` + 13 in `smart-city-web`), 0 failures, 0 errors. One further test — `PostgresConnectivityTest` — is opt-in and reported as skipped unless a real database URL is supplied.
+- `mvn clean test` → `BUILD SUCCESS`, **87 tests executed** (74 in `smart-city-core` + 13 in `smart-city-web`), 0 failures, 0 errors. One further test — `PostgresConnectivityTest` — is opt-in and reported as skipped unless a real database URL is supplied.
 - `mvn -pl smart-city-core test -Dtest=PostgresConnectivityTest -Dtest.db.postgres.url=...` → `BUILD SUCCESS` against a live PostgreSQL 16 instance: schema + seed apply, identity columns continue past the seeded ids, `ON DELETE CASCADE` removes dependent rows, and `v_complaint_summary` resolves.
 - **End-to-end web run verified** against PostgreSQL 16 with Tomcat 10.1.34: login (admin + citizen), self-registration, complaint filing, feedback submission, batch triage and status update all wrote to the database (verified with `psql`).
 - `mvn clean package` → `BUILD SUCCESS`, artifacts produced:
@@ -385,8 +387,11 @@ Tomcat auto-deploys the WAR on startup. The application's `welcome-file` is `log
 5. **No password reset flow.** Citizens cannot currently reset their own password. The `CitizenService.changePassword` method exists, but there is no UI for it yet.
 6. **No email verification on registration.** Citizens can register with any syntactically-valid email; there's no verification step.
 7. **CSRF tokens are per-session, not per-form.** A single CSRF token is issued per session and reused across all forms in that session. This is the OWASP-recommended approach but means a stolen session can still submit forms.
-8. **The web module's tests use Mockito mocks** for the Servlet API. End-to-end testing with a real embedded Tomcat (e.g. `tomcat-embed-core`) would catch more integration bugs but adds dependency weight.
-9. **The GUI module has no automated tests** — Swing UI testing requires either FEST-Swing or UiTestFramework, which would significantly increase the build complexity. All GUI business logic is exercised via the shared core's tests.
+8. **Seeded citizen accounts have unknown passwords by design.** `seed.sql` ships BCrypt hashes of
+   random per-deployment strings so no working credential exists in the repository. Create a demo
+   citizen through `/register` (or rotate a hash) when you need to sign in as one.
+9. **The web module's tests use Mockito mocks** for the Servlet API. End-to-end testing with a real embedded Tomcat (e.g. `tomcat-embed-core`) would catch more integration bugs but adds dependency weight.
+10. **The GUI module has no automated tests** — Swing UI testing requires either FEST-Swing or UiTestFramework, which would significantly increase the build complexity. All GUI business logic is exercised via the shared core's tests.
 
 ---
 

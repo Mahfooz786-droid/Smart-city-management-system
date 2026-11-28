@@ -43,9 +43,9 @@ public class CitizenService {
      */
     public Citizen addCitizen(String name, String email, String phone, String plaintextPassword, String address) {
         Validator.validateCitizenFields(name, email, phone, address);
-        if (plaintextPassword == null || plaintextPassword.length() < 6) {
-            throw new ValidationException("Password must be at least 6 characters.");
-        }
+        // Strength policy (10+ chars, mixed case, digit, symbol, no defaults);
+        // the plaintext is hashed below and never persisted or logged.
+        Validator.validatePasswordStrength(plaintextPassword);
 
         // Reject duplicate email at the service layer too — DB unique constraint is
         // the last line of defence, but a friendly error is nicer than a raw SQLException.
@@ -97,14 +97,13 @@ public class CitizenService {
     /**
      * Changes a citizen's password after verifying the old password.
      *
-     * @throws ValidationException if the new password is too short or the
-     *                              old password is wrong
+     * @throws ValidationException if the new password fails the strength policy
+     *                              or the old password is wrong
      */
     public void changePassword(int id, String oldPassword, String newPassword) {
         Validator.requirePositiveId(id, "Citizen ID");
-        if (newPassword == null || newPassword.length() < 6) {
-            throw new ValidationException("New password must be at least 6 characters.");
-        }
+        // Same policy as registration: no weak-password downgrade through this path.
+        Validator.validatePasswordStrength(newPassword);
         Citizen c = getCitizenById(id);
         if (!PasswordHasher.verify(oldPassword, c.getPasswordHash())) {
             throw new ValidationException("Old password is incorrect.");

@@ -63,4 +63,56 @@ class ValidatorTest {
                 Validator.validateCitizenFields("Aarav", "aarav@example.com", "9876543210", null)
         ).isInstanceOf(ValidationException.class);
     }
+
+    // ------------------------------------------------------------------
+    // Password strength policy (Validator.validatePasswordStrength)
+    // ------------------------------------------------------------------
+
+    @Test
+    void acceptsStrongPassword() {
+        assertThatCode(() -> Validator.validatePasswordStrength("K9#vLm2!qRt7"))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void rejectsTooShortPassword() {
+        assertThatThrownBy(() -> Validator.validatePasswordStrength("Ab1!xyz"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("at least 10 characters");
+    }
+
+    @Test
+    void rejectsPasswordWithoutSymbolOrDigit() {
+        assertThatThrownBy(() -> Validator.validatePasswordStrength("OnlyLettersHere"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("digit");
+
+        assertThatThrownBy(() -> Validator.validatePasswordStrength("NoSymbols12345"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("symbol");
+    }
+
+    @Test
+    void rejectsBlocklistedPasswords() {
+        // Defaults and their numbered variants are rejected even with the right
+        // length and character mix: the check is fragment based.
+        assertThatThrownBy(() -> Validator.validatePasswordStrength("Xy7!Password"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("too common");
+
+        assertThatThrownBy(() -> Validator.validatePasswordStrength("MyAdmin#2026!"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("too common");
+
+        assertThatThrownBy(() -> Validator.validatePasswordStrength("Qwerty!2026x"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("too common");
+    }
+
+    @Test
+    void rejectsWhitespaceInPassword() {
+        assertThatThrownBy(() -> Validator.validatePasswordStrength("Has Space1!x"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("space");
+    }
 }

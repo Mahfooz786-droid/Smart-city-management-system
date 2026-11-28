@@ -1,7 +1,7 @@
 package com.smartcity.service;
 
 import com.smartcity.exception.ValidationException;
-import com.smartcity.model.Citizen;
+import com.smartcity.security.PasswordPolicy;
 
 /**
  * Stateless input validation helpers shared by the service layer.
@@ -43,6 +43,21 @@ public final class Validator {
     public static void requirePositiveId(int id, String fieldName) {
         if (id <= 0) {
             throw new ValidationException(fieldName + " must be greater than 0.");
+        }
+    }
+
+    /**
+     * Enforces {@link PasswordPolicy} at the citizen minimum length.
+     *
+     * <p>Shared by registration and {@code changePassword} so a user cannot
+     * register with a strong password and then change it to a weak one.
+     *
+     * @throws ValidationException with a clear, password-free message
+     */
+    public static void validatePasswordStrength(String password) {
+        String weakness = PasswordPolicy.weakness(password, PasswordPolicy.MIN_LENGTH_CITIZEN);
+        if (weakness != null) {
+            throw new ValidationException("Password " + weakness);
         }
     }
 

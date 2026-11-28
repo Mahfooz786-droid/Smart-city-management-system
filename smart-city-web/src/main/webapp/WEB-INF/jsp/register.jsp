@@ -43,8 +43,11 @@
                 <input id="reg-address" type="text" name="address" value="<c:out value='${address}'/>" placeholder="House / Street / City" required>
             </div>
             <div class="field">
-                <label for="reg-password">Password (min 6 chars)</label>
-                <input id="reg-password" type="password" name="password" minlength="6" placeholder="Choose a strong password" required>
+                <label for="reg-password">Password</label>
+                <input id="reg-password" type="password" name="password" minlength="10"
+                       placeholder="At least 10 characters" autocomplete="new-password" required>
+                <p class="field-hint">Use 10+ characters with an uppercase letter, a lowercase letter,
+                   a digit and a symbol. Common passwords are rejected.</p>
             </div>
             <button type="submit" class="btn-primary">Create Account</button>
             <p class="auth-alt">Already registered? <a href="${pageContext.request.contextPath}/login?role=citizen">Sign in here</a></p>

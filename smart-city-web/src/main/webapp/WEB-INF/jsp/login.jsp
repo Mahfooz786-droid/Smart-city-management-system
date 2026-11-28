@@ -60,7 +60,8 @@
             </div>
 
             <button type="submit" class="btn-primary">Sign In</button>
-            <p class="hint">Citizen demo: <code>aarav@example.com / password1</code> &middot; Administrators sign in with the account created on first run</p>
+            <p class="hint">Citizens sign in with the account they registered. Administrators use the
+               account provisioned by <code>ADMIN_USERNAME</code> / <code>ADMIN_INITIAL_PASSWORD</code> on first run.</p>
             <p class="auth-alt">New citizen? <a href="${pageContext.request.contextPath}/register">Create a citizen account</a></p>
         </form>
     </div>

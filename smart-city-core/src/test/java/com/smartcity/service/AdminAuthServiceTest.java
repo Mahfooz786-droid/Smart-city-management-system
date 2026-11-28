@@ -68,7 +68,7 @@ class AdminAuthServiceTest {
     @Test
     @DisplayName("a wrong password fails with the generic auth error")
     void loginFailsWithWrongPassword() {
-        assertThatThrownBy(() -> service.login("root.admin", "WrongPassword1!"))
+        assertThatThrownBy(() -> service.login("root.admin", "Wr0ng-Only!Pass"))
                 .isInstanceOf(AuthenticationException.class)
                 .hasMessage(AuthenticationException.GENERIC_MESSAGE);
     }

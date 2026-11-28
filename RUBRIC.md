@@ -173,7 +173,7 @@ This document maps every requirement from both college marking rubrics to the ac
 |---|---|
 | Maven multi-module with parent + module POMs | `pom.xml` (root parent), `smart-city-core/pom.xml`, `smart-city-gui/pom.xml`, `smart-city-web/pom.xml` |
 | JDK 17 or 21 + Tomcat 10.1 + Jakarta Servlet 6 | JDK 21, Tomcat 10.1 (target), Jakarta Servlet 6.1 |
-| Maven build verified by `mvn clean test` | **82 tests (69 core + 13 web), 0 failures, 0 errors, 0 skipped** (+1 opt-in live-PostgreSQL test that is skipped unless a real DB URL is passed) |
+| Maven build verified by `mvn clean test` | **87 tests (74 core + 13 web), 0 failures, 0 errors, 0 skipped** (+1 opt-in live-PostgreSQL test that is skipped unless a real DB URL is passed) |
 | Maven build verified by `mvn clean package` | **BUILD SUCCESS** — artifacts produced: `smart-city-core-1.0.0.jar`, `smart-city-gui.jar` (executable shaded JAR), `smart-city-web.war` |
 | GUI packaged as executable JAR with runtime deps | `smart-city-gui.jar` (5.4 MB) — manifest declares `Main-Class: com.smartcity.ui.Main`; bundles FlatLaf + PostgreSQL JDBC driver + BCrypt + smart-city-core |
 | Web packaged as deployable WAR | `smart-city-web.war` (7.5 MB) — bundles JSTL + BCrypt + PostgreSQL JDBC driver + smart-city-core; Servlet API is `provided` (supplied by Tomcat at runtime) |

@@ -4,6 +4,7 @@ import com.smartcity.exception.AdminSetupException;
 import com.smartcity.interfaces.AdminRepository;
 import com.smartcity.model.Administrator;
 import com.smartcity.security.PasswordHasher;
+import com.smartcity.security.PasswordPolicy;
 
 import java.util.Objects;
 
@@ -41,13 +42,11 @@ public final class AdminBootstrap {
     /** Environment variable holding the first administrator's initial password. */
     public static final String ENV_PASSWORD = "ADMIN_INITIAL_PASSWORD";
 
-    /** Minimum acceptable password length. */
-    public static final int MIN_PASSWORD_LENGTH = 12;
+    /** Minimum acceptable password length for the first administrator. */
+    public static final int MIN_PASSWORD_LENGTH = PasswordPolicy.MIN_LENGTH_ADMIN;
 
     /** Policy text reused by the error messages, the tests and the README. */
-    public static final String PASSWORD_POLICY =
-            "at least " + MIN_PASSWORD_LENGTH + " characters with an uppercase letter, " +
-            "a lowercase letter, a digit and a symbol";
+    public static final String PASSWORD_POLICY = PasswordPolicy.describe(MIN_PASSWORD_LENGTH);
 
     private static final int MIN_USERNAME_LENGTH = 3;
     private static final int MAX_USERNAME_LENGTH = 50;
@@ -136,18 +135,12 @@ public final class AdminBootstrap {
                     + " must be set before the application starts. The initial password must be "
                     + PASSWORD_POLICY + ".");
         }
-        if (password.length() < MIN_PASSWORD_LENGTH) {
-            throw new AdminSetupException(ENV_PASSWORD + " is too weak: it must be " + PASSWORD_POLICY + ".");
-        }
-        boolean upper = false, lower = false, digit = false, symbol = false;
-        for (char c : password.toCharArray()) {
-            if (Character.isUpperCase(c)) upper = true;
-            else if (Character.isLowerCase(c)) lower = true;
-            else if (Character.isDigit(c)) digit = true;
-            else symbol = true;
-        }
-        if (!(upper && lower && digit && symbol)) {
-            throw new AdminSetupException(ENV_PASSWORD + " is too weak: it must be " + PASSWORD_POLICY + ".");
+        // Length, character classes AND the common-password blocklist all come
+        // from PasswordPolicy, so the admin and citizen rules cannot drift.
+        String weakness = PasswordPolicy.weakness(password, MIN_PASSWORD_LENGTH);
+        if (weakness != null) {
+            throw new AdminSetupException(ENV_PASSWORD + " is too weak: it must be "
+                    + PASSWORD_POLICY + ".");
         }
     }
 }
