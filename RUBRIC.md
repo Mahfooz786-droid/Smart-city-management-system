@@ -1,6 +1,18 @@
 # Rubric Compliance Checklist
 
-This document maps every requirement from both college marking rubrics to the actual source files, methods, and test evidence in the new Maven multi-module project at `smart-city/`.
+## Review 2 marking criteria
+
+The Java web rubric is the primary fit for this submission. This table maps the published Review 2 criteria; the detailed engineering notes below are supplemental, not the Review 2 scoring scale.
+
+| Criterion | Marks available | Evidence |
+|---|---:|---|
+| Code Quality & Testing | 10 | Three Maven modules; servlet → service → JDBC repository separation; PostgreSQL schema and ER diagram; `mvn clean verify`; separate hosted route checks in [the audit](docs/REVIEW2_AUDIT.md). |
+| Teamwork & Collaboration | 5 | Git history and [the contribution guide](CONTRIBUTING.md). Include evidence of actual human contributions and reviews when submitting. |
+| Innovation / Extra Effort | 2 | Concurrent complaint triage and a shared backend for responsive web and Swing desktop clients. |
+
+If the project is entered in the Java GUI category instead, its Review 2 criteria are **Servlet Implementation (10)**, **Code Quality & Execution (5)**, and **Innovation / Extra Effort (2)**. The servlet implementation is in `smart-city-web`; Swing does not itself implement servlets.
+
+### Supplemental engineering notes
 
 > "Do not award yourself marks merely because a class exists. Confirm the feature is implemented and demonstrable."
 >
@@ -120,12 +132,12 @@ This document maps every requirement from both college marking rubrics to the ac
 
 | Requirement | Source files | Methods | Test evidence |
 |---|---|---|---|
-| Use JDBC for all persistence (no JPA / Hibernate / Spring Data) | Every DAO uses raw `java.sql.Connection`, `PreparedStatement`, `ResultSet`. No ORM is present anywhere in the dependency tree. | N/A | `pom.xml` of `smart-city-core` lists `mysql-connector-j` and `h2` only (no Hibernate, no JPA) |
+| Use JDBC for all persistence (no JPA / Hibernate / Spring Data) | Every DAO uses raw `java.sql.Connection`, `PreparedStatement`, `ResultSet`. No ORM is present anywhere in the dependency tree. | N/A | `smart-city-core/pom.xml` declares the PostgreSQL driver and H2 for tests. |
 | `PreparedStatement` everywhere | Same as section 1.5 — no string-concatenated SQL | Same as 1.5 | Same as 1.5 |
 | try-with-resources for Connection / PreparedStatement / ResultSet | Same as section 1.5 | Same as 1.5 | Same as 1.5 |
 | Parameterised queries (no SQL injection) | Same as section 1.5 | Same as 1.5 | Same as 1.5 — the JDBC driver enforces parameter binding; concatenating user input into the SQL string would be a compile-time impossibility given the use of `?` placeholders |
 | Admin accounts stored in the database (no pre-filled credentials) | `interfaces/AdminRepository.java`, `dao/JdbcAdminRepository.java`, `service/AdminAuthService.java`, `service/AdminBootstrap.java` — the first account is provisioned from `ADMIN_USERNAME` / `ADMIN_INITIAL_PASSWORD`, BCrypt cost 12 | `findByUsername`, `existsAny`, `save`, `login`, `run` | `JdbcAdminRepositoryTest` (4), `AdminAuthServiceTest` (4), `AdminBootstrapTest` (5); verified on the hosted database |
-| Configuration via env vars (no hardcoded credentials) | `config/DatabaseConfig.java` reads `DB_URL`/`SUPABASE_DB_URL`, `DB_USER`/`SUPABASE_DB_USER`, `DB_PASSWORD`/`SUPABASE_DB_PASSWORD` from `System.getenv()`, converts a pasted Supabase URI to a JDBC URL, and forces `sslmode=require` on remote hosts | `DatabaseConfig()` constructor | The legacy `Smart-city-management-system` repo had `Mahfooz@786` hardcoded — the new project does NOT contain any hardcoded credentials. Search: `grep -r "Mahfooz" smart-city/` returns no hits. |
+| Configuration via env vars (no hardcoded credentials) | `config/DatabaseConfig.java` reads `DB_URL`/`SUPABASE_DB_URL`, `DB_USER`/`SUPABASE_DB_USER`, `DB_PASSWORD`/`SUPABASE_DB_PASSWORD` from `System.getenv()`, converts a pasted Supabase URI to a JDBC URL, and forces `sslmode=require` on remote hosts | `DatabaseConfig()` constructor | `DatabaseConfigTest` covers parsing and SSL settings. |
 | Transactions for multi-step operations | Same as section 1.5 (single-statement operations; FK cascade handles cross-table deletes atomically) | N/A | N/A |
 | Schema matches queries | Same as section 1.5 | N/A | All DAO tests pass against the canonical `schema.sql` |
 | CRUD operations for citizens, complaints, services, and feedback | `JdbcCitizenRepository` (CRUD), `JdbcComplaintRepository` (CRUD + status update), `JdbcServiceRepository` (read-only catalog), `JdbcFeedbackRepository` (insert + list) | `save`, `findById`, `findByEmail`, `findAll`, `update`, `deleteById`, `save`, `findByCitizenId`, `updateStatus`, `findAll` | `JdbcCitizenRepositoryTest` (6 tests), `JdbcComplaintRepositoryTest` (5 tests), `JdbcFeedbackAndServiceRepositoryTest` (2 tests) — every CRUD method is exercised against H2 |
@@ -142,7 +154,7 @@ This document maps every requirement from both college marking rubrics to the ac
 | Genuine Java Servlets (NOT React or Next.js API routes) | `web/controller/LoginServlet`, `RegisterServlet`, `LogoutServlet`, `CitizensServlet`, `ComplaintsServlet`, `ComplaintStatusServlet`, `ServicesServlet`, `FeedbackServlet` (8 servlets total) — each extends `jakarta.servlet.http.HttpServlet` and overrides `doGet` / `doPost` | N/A | `LoginServletTest` (3 tests), `ServletsAuthorizationTest` (6 tests) |
 | JSP for view rendering (not raw HTML in servlets) | `webapp/WEB-INF/jsp/login.jsp`, `register.jsp`, `citizens.jsp`, `complaints.jsp`, `services.jsp`, `feedback-form.jsp`, `feedback-list.jsp`, `error.jsp`, `fragments/sidebar.jspf` | N/A | Servlets forward to JSPs via `req.getRequestDispatcher("/WEB-INF/jsp/...").forward(req, resp)` |
 | HTML + CSS for the presentation layer | `webapp/css/style.css` (one stylesheet, navy/teal/coral palette) + HTML5 structure in each JSP | N/A | JSPs link `<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">` |
-| Apache Tomcat as the deployment target | `web.xml` uses the Jakarta Servlet 6.0 web-app schema (`https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd`) which requires Tomcat 10.1+ | N/A | The `pom.xml` declares `jakarta.servlet-api` 6.1.0 as `provided` scope, indicating the runtime (Tomcat) supplies the API |
+| Apache Tomcat as the deployment target | `web.xml` uses the Jakarta Servlet 6.0 web-app schema (`https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd`) which requires Tomcat 10.1+ | N/A | The parent POM declares `jakarta.servlet-api` 6.0.0 as `provided`; Tomcat supplies the API. |
 | Servlet routes for login, citizens, complaints, and city services | See section 11 of README for the full route table | `LoginServlet` (/login), `CitizensServlet` (/citizens), `ComplaintsServlet` (/complaints + /complaints/status), `ServicesServlet` (/services), `FeedbackServlet` (/feedback), `LogoutServlet` (/logout) | `web.xml` declares every servlet-mapping |
 | Login and logout | `LoginServlet.doGet` (renders form), `LoginServlet.doPost` (auth + session rotation + redirect-after-post), `LogoutServlet.doPost` (session invalidation + redirect) | `doGet`, `doPost` | `LoginServletTest` (3 tests) |
 | Session management | `web/util/SessionUtil` — stores the `SessionUser` value on `HttpSession`; `web.xml` declares 30-min session timeout + HttpOnly cookie + cookie-based tracking mode | `SessionUtil.set`, `SessionUtil.get`, `SessionUtil.invalidate` | `LoginServletTest.post_adminLoginSuccess_rotatesSessionAndRedirects` verifies `req.changeSessionId()` is called |
@@ -191,11 +203,11 @@ This document maps every requirement from both college marking rubrics to the ac
 | Clear separation between automated + manual tests | Automated: all tests under `src/test/java/`. Manual: documented in README "12. Screenshots" (GUI render via Xvfb) and "10. Deploying the Java web application to Tomcat" (web deploy to local Tomcat) |
 | README updated to match final repo structure | `README.md` contains the full final folder structure (section "Final Folder Structure") |
 | .gitignore covers Java + Maven + IDE + secrets | `.gitignore` includes target/, *.iml, .idea/, .vscode/, *.env, *.log, *.db, hs_err_pid*, etc. |
-| No generated binaries, node_modules, passwords, or unrelated files committed | The new project contains NO binaries (target/ is gitignored), NO node_modules, NO passwords (env vars only). The legacy `Smart-city-management-system/` repo (preserved for reference) contains the old `Mahfooz@786` password in `DatabaseConnection.java` — flagged in README "Known limitations" #2 for rotation. |
+| Keep build outputs and credentials out of version control | Maven `target/` directories and `.env` are ignored. See README Known Limitations for rotating the legacy credential. |
 
 ---
 
-## 4. Summary of Marks Awarded
+## 4. Supplemental engineering self-assessment (not Review 2 marks)
 
 | Rubric | Section | Max | Awarded | Justification |
 |---|---|---|---|---|

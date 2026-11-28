@@ -12,14 +12,14 @@ different project.
 ## What works: any Docker host
 
 The repository ships a `Dockerfile` (multi-stage Maven build → Tomcat 10.1) and a
-`render.yaml` blueprint, so the deployment is: connect the repo, paste three
-environment variables, done.
+`render.yaml` blueprint. Apply the database schema first, then configure the
+database connection and first-run administrator variables on the hosting platform.
 
 ### Render (free tier, what this repo is set up for)
 
 1. <https://dashboard.render.com/blueprints> → **New Blueprint Instance** → pick
    `Mahfooz786-droid/Smart-city-management-system`.
-2. Render reads `render.yaml` and asks for the three secrets:
+2. Render reads `render.yaml` and asks for these environment variables:
    - `DB_URL` = `jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require`
    - `DB_USER` = `postgres.nvqfezxhlvesomgaqlbn`
    - `DB_PASSWORD` = the Supabase database password
@@ -39,11 +39,13 @@ environment variables, done.
 
 ```bash
 docker build -t smart-city .
-docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... smart-city
+docker run -p 8080:8080 --env-file .env smart-city
 ```
 
 ## Notes
 
+- For the Docker command, copy `.env.example` to `.env` and fill in the database
+  and first-run administrator variables. Keep `.env` private.
 - The image never contains credentials; they arrive as environment variables at
   runtime, and `DatabaseConfig` forces TLS for the Supabase host.
 - The app applies no migrations on boot — run `database/schema.sql` and

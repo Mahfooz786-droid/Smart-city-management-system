@@ -24,7 +24,7 @@ has been migrated from MySQL to **Supabase (PostgreSQL)**.
 | Database | MySQL 8 | **Supabase / PostgreSQL 15** |
 | Presentation deck | says MySQL | **needs re-export — still says MySQL** |
 
-**Score: 15 / 17** (88%) — see §7.
+**Earlier self-assessment: 15 / 17** (88%) — see §9. This is not an official grade.
 
 ---
 
@@ -154,15 +154,14 @@ Responsiveness — the same page at 390 px (drawer + 2-up KPI grid + scrolling t
 
 ## 6. Before you submit on 30 Nov
 
-1. **Push this branch to GitHub** (the repo is still the pre-fix version until you do).
+1. **Verify the public default branch** (`smart-city-maven`) matches the code being submitted.
 2. **Re-export the deck** — `SmartCity_Review2_Presentation.html` in a browser → Print → *Save as
    PDF*, landscape, background graphics on. The only slides that change: the stack badges
    (MySQL → Supabase/PostgreSQL) and the "database connectivity" slide.
-3. **Rotate the MySQL password** that still sits in the original project's Git history
-   (`Mahfooz@786`) before the repo link is shared with reviewers.
-4. Optional but it moves the Teamwork marks: two commits, two authors, no branches, no PRs and
-   no issues. A short branch-per-feature trail (`feature/supabase-migration` → PR → merge) with
-   the CONTRIBUTING checklist satisfied would evidence the collaboration the rubric asks for.
+3. **Rotate or revoke any exposed credentials** before sharing a live demo, including the legacy
+   MySQL credential if it is still in use. Use new credentials and share them privately.
+4. **Document actual team contributions.** Link genuine reviews, issues or division of work.
+   A contribution guide describes the process but does not prove that the team followed it.
 
 ---
 
