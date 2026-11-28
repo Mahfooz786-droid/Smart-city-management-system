@@ -257,6 +257,19 @@ The launcher window shows two tiles — click **Administrator** or **Citizen** t
 
 ---
 
+## 9b. Deploying to a public URL (Docker / Render)
+
+A `Dockerfile` and a `render.yaml` blueprint are included, so the WAR can be hosted on any
+Docker platform with three environment variables. **Vercel cannot host this project** — it has
+no JVM or servlet container (see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)).
+
+```bash
+docker build -t smart-city .
+docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... smart-city
+```
+
+---
+
 ## 10. Deploying the Java Web Application to Tomcat
 
 ```bash

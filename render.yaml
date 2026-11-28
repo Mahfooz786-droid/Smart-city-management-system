@@ -1,0 +1,17 @@
+# Render blueprint (https://render.com) - one-click Docker deploy of the WAR.
+# Vercel cannot host this project: it has no JVM/Tomcat runtime.
+services:
+  - type: web
+    name: smart-city
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: DB_URL
+        sync: false          # paste in the dashboard: jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require
+      - key: DB_USER
+        sync: false          # postgres.nvqfezxhlvesomgaqlbn
+      - key: DB_PASSWORD
+        sync: false          # Supabase database password
