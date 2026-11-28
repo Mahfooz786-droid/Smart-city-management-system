@@ -53,6 +53,56 @@ public final class UITheme {
     public static Font inputFont()   { return font(Font.PLAIN, 14); }
 
     // ===================================================================
+    // DATABASE CONNECTIVITY INDICATOR
+    // ===================================================================
+
+    /**
+     * Builds a small pill that reports live database connectivity for the login
+     * screens (Review 2: "database connectivity" made visible).
+     *
+     * <p>The probe runs on a {@link SwingWorker} so the EDT never blocks while the
+     * JDBC driver opens a socket, and the label resolves to "Connected" or
+     * "Unreachable" when the check finishes. Failures never throw into the UI.
+     */
+    public static JLabel databaseStatusPill() {
+        JLabel pill = new JLabel("\u25CF  Checking database\u2026");
+        pill.setFont(smallFont());
+        pill.setOpaque(true);
+        pill.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+        pill.setForeground(new Color(0xCB, 0xD5, 0xE1));
+        pill.setBackground(new Color(0x24, 0x35, 0x50));
+
+        com.smartcity.config.DatabaseConfig config = GuiContext.databaseConfig();
+        if (config == null) {
+            pill.setText("\u25CF  Database not configured");
+            pill.setForeground(AMBER);
+            return pill;
+        }
+
+        new javax.swing.SwingWorker<Boolean, Void>() {
+            @Override protected Boolean doInBackground() {
+                return config.testConnection();
+            }
+            @Override protected void done() {
+                boolean ok;
+                try {
+                    ok = Boolean.TRUE.equals(get());
+                } catch (Exception ex) {
+                    ok = false;
+                }
+                if (ok) {
+                    pill.setText("\u25CF  PostgreSQL connected \u00B7 " + config.describeTarget());
+                    pill.setForeground(ACCENT);
+                } else {
+                    pill.setText("\u25CF  Database unreachable");
+                    pill.setForeground(CORAL);
+                }
+            }
+        }.execute();
+        return pill;
+    }
+
+    // ===================================================================
     // CUSTOM SURFACES
     // ===================================================================
 

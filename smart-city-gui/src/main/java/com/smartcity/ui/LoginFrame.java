@@ -70,7 +70,18 @@ public class LoginFrame extends JFrame {
         JLabel footnote = new JLabel("Secure \u00B7 BCrypt-hashed \u00B7 Trusted by City Administrators");
         footnote.setFont(UITheme.smallFont());
         footnote.setForeground(new Color(0x94, 0xA3, 0xB8));
-        left.add(footnote, BorderLayout.SOUTH);
+
+        // Live database connectivity pill (probes on a background thread).
+        JPanel footer = new JPanel();
+        footer.setOpaque(false);
+        footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
+        JPanel pillRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        pillRow.setOpaque(false);
+        pillRow.add(UITheme.databaseStatusPill());
+        footer.add(pillRow);
+        footer.add(Box.createVerticalStrut(10));
+        footer.add(footnote);
+        left.add(footer, BorderLayout.SOUTH);
 
         // ===== RIGHT FORM =====
         JPanel right = new JPanel();

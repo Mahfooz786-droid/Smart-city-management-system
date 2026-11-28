@@ -102,12 +102,12 @@ The submission satisfies **both** college rubrics — the **Java GUI-Based rubri
    └─────────────────────────────┘              └──────────────────────────────┘
                               │
                               ▼
-                          ┌────────┐
-                          │ MySQL  │  (production)
-                          └────────┘
-                          ┌────────┐
-                          │   H2   │  (test only, MySQL compat mode)
-                          └────────┘
+                          ┌────────────┐
+                          │  Supabase  │  (production: managed PostgreSQL)
+                          └────────────┘
+                          ┌────────────┐
+                          │     H2     │  (test only, PostgreSQL compat mode)
+                          └────────────┘
 ```
 
 ---
@@ -125,9 +125,10 @@ The submission satisfies **both** college rubrics — the **Java GUI-Based rubri
 | JSP                | Jakarta Server Pages | 3.1 |
 | JSTL               | jakarta.servlet.jsp.jstl | 3.0.1 |
 | Target runtime     | Apache Tomcat | 10.1+ |
-| Database           | MySQL | 8.0+ |
-| JDBC driver        | mysql-connector-j | 8.4.0 |
-| Test DB            | H2 (in MySQL compatibility mode) | 2.3.232 |
+| Database           | Supabase (managed PostgreSQL) | 15 |
+| JDBC driver        | postgresql (org.postgresql) | 42.7.4 |
+| Test DB            | H2 (in PostgreSQL compatibility mode) | 2.3.232 |
+| AI tooling         | Supabase MCP server + Agent Skills | — |
 | Password hashing   | BCrypt (at.favre.lib:bcrypt) | 0.10.2 |
 | Tests              | JUnit 5 + AssertJ + Mockito | 5.11 / 3.26 / 5.14 |
 
@@ -137,26 +138,29 @@ The submission satisfies **both** college rubrics — the **Java GUI-Based rubri
 
 - **JDK 21 or newer** — required to compile and run.
 - **Apache Maven 3.8+** — required to build.
-- **MySQL 8.0+** — required for production runtime. NOT required to run the tests (they use H2).
+- **A Supabase project (or any PostgreSQL 14+ server)** — required for production runtime. NOT required to run the tests (they use H2 in PostgreSQL mode), and not required for the GUI/web build.
 - **Apache Tomcat 10.1+** — required to deploy the WAR. Earlier Tomcat versions are incompatible because they target the older `javax.servlet` namespace, not `jakarta.servlet`.
 - **FlatLaf** is bundled inside the GUI JAR — no separate install.
 
 ---
 
-## 6. Database Creation & Initialization
+## 6. Database Creation & Initialization (Supabase)
+
+**Production database: Supabase — managed PostgreSQL 15.** The schema is plain
+PostgreSQL, so the same scripts also run on a local `postgres` instance.
 
 ```bash
-# 1. Create the database (one-time)
-mysql -u root -p -e "CREATE DATABASE smart_city CHARACTER SET utf8mb4;"
+# 1. Supabase Dashboard -> SQL Editor -> paste database/schema.sql -> Run
+#    (or, with psql:)
+psql "$SUPABASE_DB_URL" -f database/schema.sql
 
-# 2. Apply the schema
-mysql -u root -p smart_city < database/schema.sql
-
-# 3. Apply the seed data
-mysql -u root -p smart_city < database/seed.sql
+# 2. Seed the demo data
+psql "$SUPABASE_DB_URL" -f database/seed.sql
 ```
 
-The `seed.sql` file creates 5 demo citizens (with BCrypt-hashed passwords), 5 complaints, 4 feedback entries and 6 city services.
+Project URL: `https://nvqfezxhlvesomgaqlbn.supabase.co` · Project ref: `nvqfezxhlvesomgaqlbn`.
+
+The `seed.sql` file creates 5 demo citizens (with BCrypt-hashed passwords), 5 complaints, 4 feedback entries and 6 city services. Schema details, the ER diagram and the RLS notes are in [`docs/ARCHITECTURE_AND_DB.md`](docs/ARCHITECTURE_AND_DB.md); step-by-step Supabase setup (MCP server, connection strings, troubleshooting) is in [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ### Demo credentials
 
@@ -175,18 +179,25 @@ The `seed.sql` file creates 5 demo citizens (with BCrypt-hashed passwords), 5 co
 
 The `DatabaseConfig` class reads from environment variables. **No credentials are hardcoded** (the original `Mahfooz@786` MySQL password in the legacy `DatabaseConnection.java` must be rotated — see "Known Limitations").
 
-| Variable      | Required? | Example |
-|---------------|-----------|---------|
-| `DB_URL`      | recommended (falls back to `jdbc:mysql://localhost:3306/smart_city?...`) | `jdbc:mysql://db.example.com:3306/smart_city` |
-| `DB_USER`     | recommended (falls back to `root`) | `smartcity_app` |
-| `DB_PASSWORD`  | recommended (falls back to empty) | a strong secret |
+| Variable | Required? | Example |
+|----------|-----------|---------|
+| `DB_URL` / `SUPABASE_DB_URL` | recommended (falls back to `jdbc:postgresql://localhost:5432/smart_city?sslmode=prefer`) | `jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require` |
+| `DB_USER` / `SUPABASE_DB_USER` | recommended (falls back to `postgres`) | `postgres.nvqfezxhlvesomgaqlbn` |
+| `DB_PASSWORD` / `SUPABASE_DB_PASSWORD` | recommended (falls back to empty) | the Supabase database password |
+
+Two conveniences are built in:
+
+- A **pasted Supabase URI** (`postgresql://user:pass@host:5432/postgres`) is accepted as-is: the class converts it to a JDBC URL, lifts the user/password out of it, and never leaves the password in the URL it logs or displays.
+- `sslmode=require` is **added automatically** for any non-localhost PostgreSQL host, so a pasted URL can never fall back to plaintext. Supabase rejects unencrypted connections.
+
+Copy `.env.example` to `.env` and fill it in, or export the variables directly.
 
 For Tomcat, set these in `$CATALINA_BASE/bin/setenv.sh`:
 
 ```bash
-export DB_URL="jdbc:mysql://localhost:3306/smart_city?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
-export DB_USER="smartcity_app"
-export DB_PASSWORD="your-strong-password-here"
+export DB_URL="jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require"
+export DB_USER="postgres.nvqfezxhlvesomgaqlbn"
+export DB_PASSWORD="your-supabase-db-password"
 ```
 
 For the GUI, set them in the shell before launching the JAR:
@@ -222,7 +233,9 @@ mvn -pl smart-city-core test -Dtest=ComplaintProcessingConcurrencyTest
 ```
 
 **Verified build status (Review 2 submission):**
-- `mvn clean test` → `BUILD SUCCESS`, **59 tests** (46 in `smart-city-core` + 13 in `smart-city-web`), 0 failures, 0 errors, 0 skipped
+- `mvn clean test` → `BUILD SUCCESS`, **69 tests executed** (56 in `smart-city-core` + 13 in `smart-city-web`), 0 failures, 0 errors. One further test — `PostgresConnectivityTest` — is opt-in and reported as skipped unless a real database URL is supplied.
+- `mvn -pl smart-city-core test -Dtest=PostgresConnectivityTest -Dtest.db.postgres.url=...` → `BUILD SUCCESS` against a live PostgreSQL 16 instance: schema + seed apply, identity columns continue past the seeded ids, `ON DELETE CASCADE` removes dependent rows, and `v_complaint_summary` resolves.
+- **End-to-end web run verified** against PostgreSQL 16 with Tomcat 10.1.34: login (admin + citizen), self-registration, complaint filing, feedback submission, batch triage and status update all wrote to the database (verified with `psql`).
 - `mvn clean package` → `BUILD SUCCESS`, artifacts produced:
   - `smart-city-core/target/smart-city-core-1.0.0.jar`
   - `smart-city-gui/target/smart-city-gui.jar` (executable shaded JAR)
@@ -297,10 +310,12 @@ Tomcat auto-deploys the WAR on startup. The application's `welcome-file` is `log
 
 ## 12. Review 2 Presentation, Architecture & Collaboration Docs
 
-- **Presentation Deck (PDF & HTML):** [`docs/presentation/SmartCity_Review2_Presentation.pdf`](docs/presentation/SmartCity_Review2_Presentation.pdf) ([HTML source](docs/presentation/SmartCity_Review2_Presentation.html))
+- **Presentation Deck (PDF & HTML):** [`docs/presentation/SmartCity_Review2_Presentation.pdf`](docs/presentation/SmartCity_Review2_Presentation.pdf) ([HTML source](docs/presentation/SmartCity_Review2_Presentation.html)) — *re-export the PDF from the HTML source: the deck still labels the database as MySQL.*
 - **Architecture, ER Diagram & UI/UX Spec:** [`docs/ARCHITECTURE_AND_DB.md`](docs/ARCHITECTURE_AND_DB.md)
 - **Teamwork & Collaboration Guide:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **Rubric Compliance Mapping:** [`RUBRIC.md`](RUBRIC.md)
+- **Review 2 Audit (scorecard, defects fixed, Supabase migration evidence):** [`docs/REVIEW2_AUDIT.md`](docs/REVIEW2_AUDIT.md)
+- **Screenshots (web UI, desktop/mobile):** [`docs/screenshots/`](docs/screenshots)
 
 ---
 
@@ -310,7 +325,8 @@ Tomcat auto-deploys the WAR on startup. The application's `welcome-file` is `log
 |---------|-----|
 | `mvn clean test` fails to download dependencies | Check your `~/.m2/settings.xml` mirrors; ensure outbound HTTPS to `repo.maven.apache.org` is allowed. |
 | Tests fail with `No suitable driver found for jdbc:h2:...` | The H2 jar is bundled under `smart-city-core` test scope. Make sure you're building from the root POM (`mvn -pl smart-city-core -am test`). |
-| GUI launches but `Database Connection Failed!` | Set `DB_URL` / `DB_USER` / `DB_PASSWORD` env vars (section 7) and make sure MySQL is running. |
+| GUI launches but `Database Connection Failed!` | Set `DB_URL` / `DB_USER` / `DB_PASSWORD` env vars (section 7) and check the Supabase project is not paused. Supabase requires SSL — leave `sslmode=require` in the URL. |
+| `FATAL: password authentication failed for user "postgres"` | Supabase's DB password is separate from your dashboard login. Reset it in *Project Settings → Database → Reset database password*, then update `DB_PASSWORD`. |
 | WAR deploys but every page shows 403 | You hit the CSRF filter without a token. Always navigate via the rendered forms (the JSPs embed the CSRF token in a hidden field). |
 | Tomcat throws `java.lang.NoClassDefFoundError: jakarta/servlet/...` | You're on Tomcat 9 or older. Upgrade to Tomcat 10.1+. |
 | `mvn package` produces `original-smart-city-gui.jar` | That's the unshaded intermediate JAR. Use `smart-city-gui.jar` (the shaded, executable one). |

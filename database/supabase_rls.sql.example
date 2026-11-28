@@ -1,0 +1,34 @@
+-- ============================================================================
+-- OPTIONAL: Row Level Security for Supabase
+-- ----------------------------------------------------------------------------
+-- NOT part of the default setup. The Java app connects over JDBC as the
+-- `postgres` role, which bypasses RLS, so these policies change nothing for it.
+-- Enable them only if the SAME tables will be read through the Supabase REST /
+-- JS client (anon or authenticated roles) — e.g. a future mobile app.
+--
+-- Run AFTER schema.sql and seed.sql.
+-- ============================================================================
+
+ALTER TABLE citizens   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE complaints ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback   ENABLE ROW LEVEL SECURITY;
+
+-- Catalog data is readable by everyone, writable only by staff (postgres role).
+ALTER TABLE services ENABLE ROW LEVEL SECURITY;
+CREATE POLICY services_public_read ON services
+    FOR SELECT USING (true);
+
+-- A citizen can read only their own row, matched on the verified JWT email.
+CREATE POLICY citizens_self_read ON citizens
+    FOR SELECT USING (email = auth.jwt() ->> 'email');
+
+-- A citizen sees only their own complaints and feedback.
+CREATE POLICY complaints_self_read ON complaints
+    FOR SELECT USING (
+        citizen_id IN (SELECT citizen_id FROM citizens WHERE email = auth.jwt() ->> 'email')
+    );
+
+CREATE POLICY feedback_self_read ON feedback
+    FOR SELECT USING (
+        citizen_id IN (SELECT citizen_id FROM citizens WHERE email = auth.jwt() ->> 'email')
+    );

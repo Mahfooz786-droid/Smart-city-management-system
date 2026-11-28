@@ -15,7 +15,11 @@ public class CityService {
 
         private final String dbValue;
         Availability(String v) { this.dbValue = v; }
+
+        /** Stored value; {@link #getDbValue()} makes it readable from JSP EL. */
         public String dbValue() { return dbValue; }
+
+        public String getDbValue() { return dbValue; }
 
         public static Availability fromDb(String raw) {
             for (Availability a : values()) {

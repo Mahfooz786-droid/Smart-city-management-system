@@ -19,7 +19,8 @@ import java.sql.Statement;
  * <ul>
  *   <li>The H2-backed test base, to spin up a clean in-memory schema
  *       before each test class;</li>
- *   <li>Production operators, manually, on a fresh MySQL database.</li>
+ *   <li>Production operators, manually, on a fresh PostgreSQL / Supabase
+ *       database (the Supabase SQL Editor works too).</li>
  * </ul>
  *
  * <p>The script is split on {@code ;} into individual statements, which is

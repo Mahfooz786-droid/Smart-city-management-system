@@ -20,7 +20,19 @@ public class Complaint {
 
         private final String dbValue;
         Status(String dbValue) { this.dbValue = dbValue; }
+
+        /**
+         * Human-readable value stored in the database. Also exposed as the
+         * JavaBean property {@code dbValue} so JSP EL can render it as
+         * {@code ${complaint.status.dbValue}} — EL resolves properties through
+         * getters and cannot call a plain method.
+         */
         public String dbValue() { return dbValue; }
+
+        public String getDbValue() { return dbValue; }
+
+        /** CSS-safe form of the label ({@code In Progress} -> {@code In-Progress}). */
+        public String getCssClass() { return dbValue.replace(' ', '-'); }
 
         public static Status fromDb(String raw) {
             for (Status s : values()) {

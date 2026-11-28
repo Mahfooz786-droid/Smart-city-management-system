@@ -7,7 +7,7 @@
   via SwingWorker (see controllers in this module).
 
   Output: executable JAR with main class = com.smartcity.ui.Main, packaged
-  with the maven-shade-plugin so FlatLaf + MySQL Connector/J + core are
+  with the maven-shade-plugin so FlatLaf + PostgreSQL JDBC driver + core are
   all bundled and a single "java -jar smart-city-gui.jar" launches the app.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"

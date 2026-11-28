@@ -1,9 +1,10 @@
 -- ============================================================================
 -- Smart City Management System - sample seed data
 -- ----------------------------------------------------------------------------
--- Apply AFTER schema.sql:
+-- Apply AFTER schema.sql (PostgreSQL / Supabase):
 --
---     mysql -u root -p smart_city < database/seed.sql
+--     psql "$SUPABASE_DB_URL" -f database/seed.sql
+--     (or paste into the Supabase SQL Editor)
 --
 -- All passwords below are BCrypt hashes (cost = 12). The plaintext passwords
 -- are listed here ONLY for local development convenience — DO NOT store
@@ -18,7 +19,7 @@
 -- Hashes were generated with the project's PasswordHasher (cost 12). If you
 -- rotate any password, regenerate the hash with:
 --
---     java -cp smart-city-core/target/classes:bcrypt.jar:bytes.jar \
+--     java -cp smart-city-core/target/smart-city-core-1.0.0.jar \
 --          com.smartcity.security.PasswordHasherDemo <plaintext>
 -- ============================================================================
 

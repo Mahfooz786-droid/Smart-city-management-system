@@ -11,7 +11,7 @@ This project follows a structured feature-branch workflow for the GUVI - Galgoti
    - **`smart-city-core`** — Domain models, JDBC DAOs, service validation, BCrypt security, and concurrent complaint processor.
    - **`smart-city-gui`** — Java Swing + FlatLaf desktop UI (`SwingWorker` async tasks, `UITheme` design system).
    - **`smart-city-web`** — Jakarta Servlet 6 controllers, Auth/CSRF filters, responsive JSP views, and Mockito servlet tests.
-   - **`database/` & `docs/`** — Canonical MySQL schema, seed data, architecture diagrams, and Review 2 presentation deck.
+   - **`database/` & `docs/`** — Canonical PostgreSQL (Supabase) schema, seed data, architecture diagrams, and Review 2 presentation deck.
 3. **Pull Request & Code Quality Checklist**
    - All `PreparedStatement` queries use `?` placeholders and `try-with-resources`.
    - Web forms include `${csrfToken}` and render untrusted values via `<c:out value="${...}"/>`.
