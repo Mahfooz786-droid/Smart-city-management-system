@@ -4,6 +4,7 @@ import com.smartcity.exception.AuthenticationException;
 import com.smartcity.exception.ValidationException;
 import com.smartcity.model.Administrator;
 import com.smartcity.model.Citizen;
+import com.smartcity.service.AdminAuthService;
 import com.smartcity.util.SessionUser;
 import com.smartcity.web.util.CSRFUtil;
 import com.smartcity.web.util.SessionUtil;
@@ -48,7 +49,7 @@ public class LoginServlet extends HttpServlet {
         try {
             SessionUser user;
             if ("admin".equals(role)) {
-                Administrator admin = WebContext.adminAuth().login(username, password);
+                Administrator admin = adminAuth().login(username, password);
                 user = new SessionUser(admin.getId(), admin.getName(), SessionUser.Role.ADMIN);
             } else {
                 Citizen c = WebContext.services().citizenAuthService().login(email, password);
@@ -68,6 +69,15 @@ public class LoginServlet extends HttpServlet {
             req.setAttribute("csrfToken", CSRFUtil.issue(req));
             req.getRequestDispatcher("/WEB-INF/jsp/login.jsp").forward(req, resp);
         }
+    }
+
+    /**
+     * Administrator authentication seam. Production reads the shared service
+     * backed by the {@code admins} table; tests override this to inject a stub
+     * repository so no database is needed.
+     */
+    protected AdminAuthService adminAuth() {
+        return WebContext.adminAuth();
     }
 
     private static String param(HttpServletRequest req, String name) {

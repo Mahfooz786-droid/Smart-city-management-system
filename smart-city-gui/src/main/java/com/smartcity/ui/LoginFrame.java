@@ -16,8 +16,8 @@ import java.awt.geom.RoundRectangle2D;
  */
 public class LoginFrame extends JFrame {
 
-    private final JTextField usernameField = UITheme.modernTextField("admin");
-    private final JPasswordField passwordField = UITheme.modernPasswordField("admin123");
+    private final JTextField usernameField = UITheme.modernTextField("your username");
+    private final JPasswordField passwordField = UITheme.modernPasswordField("your password");
     private final JButton loginButton = UITheme.primaryButton("Sign In");
 
     public LoginFrame() {
@@ -144,7 +144,9 @@ public class LoginFrame extends JFrame {
         right.add(passwordField, gbc);
 
         gbc.gridy++; gbc.insets = new Insets(0, 0, 24, 0);
-        JLabel hint = new JLabel("Hint: admin / admin123");
+        // No demo credentials are shipped: the first administrator is created
+        // from ADMIN_USERNAME / ADMIN_INITIAL_PASSWORD at startup.
+        JLabel hint = new JLabel("Use the administrator account provisioned at first run");
         hint.setFont(UITheme.smallFont());
         hint.setForeground(UITheme.TEXT_MUTED);
         right.add(hint, gbc);

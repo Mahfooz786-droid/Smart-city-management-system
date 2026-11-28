@@ -124,6 +124,7 @@ This document maps every requirement from both college marking rubrics to the ac
 | `PreparedStatement` everywhere | Same as section 1.5 — no string-concatenated SQL | Same as 1.5 | Same as 1.5 |
 | try-with-resources for Connection / PreparedStatement / ResultSet | Same as section 1.5 | Same as 1.5 | Same as 1.5 |
 | Parameterised queries (no SQL injection) | Same as section 1.5 | Same as 1.5 | Same as 1.5 — the JDBC driver enforces parameter binding; concatenating user input into the SQL string would be a compile-time impossibility given the use of `?` placeholders |
+| Admin accounts stored in the database (no pre-filled credentials) | `interfaces/AdminRepository.java`, `dao/JdbcAdminRepository.java`, `service/AdminAuthService.java`, `service/AdminBootstrap.java` — the first account is provisioned from `ADMIN_USERNAME` / `ADMIN_INITIAL_PASSWORD`, BCrypt cost 12 | `findByUsername`, `existsAny`, `save`, `login`, `run` | `JdbcAdminRepositoryTest` (4), `AdminAuthServiceTest` (4), `AdminBootstrapTest` (5); verified on the hosted database |
 | Configuration via env vars (no hardcoded credentials) | `config/DatabaseConfig.java` reads `DB_URL`/`SUPABASE_DB_URL`, `DB_USER`/`SUPABASE_DB_USER`, `DB_PASSWORD`/`SUPABASE_DB_PASSWORD` from `System.getenv()`, converts a pasted Supabase URI to a JDBC URL, and forces `sslmode=require` on remote hosts | `DatabaseConfig()` constructor | The legacy `Smart-city-management-system` repo had `Mahfooz@786` hardcoded — the new project does NOT contain any hardcoded credentials. Search: `grep -r "Mahfooz" smart-city/` returns no hits. |
 | Transactions for multi-step operations | Same as section 1.5 (single-statement operations; FK cascade handles cross-table deletes atomically) | N/A | N/A |
 | Schema matches queries | Same as section 1.5 | N/A | All DAO tests pass against the canonical `schema.sql` |
@@ -172,7 +173,7 @@ This document maps every requirement from both college marking rubrics to the ac
 |---|---|
 | Maven multi-module with parent + module POMs | `pom.xml` (root parent), `smart-city-core/pom.xml`, `smart-city-gui/pom.xml`, `smart-city-web/pom.xml` |
 | JDK 17 or 21 + Tomcat 10.1 + Jakarta Servlet 6 | JDK 21, Tomcat 10.1 (target), Jakarta Servlet 6.1 |
-| Maven build verified by `mvn clean test` | **69 tests (56 core + 13 web), 0 failures, 0 errors, 0 skipped** (+1 opt-in live-PostgreSQL test that is skipped unless a real DB URL is passed) |
+| Maven build verified by `mvn clean test` | **82 tests (69 core + 13 web), 0 failures, 0 errors, 0 skipped** (+1 opt-in live-PostgreSQL test that is skipped unless a real DB URL is passed) |
 | Maven build verified by `mvn clean package` | **BUILD SUCCESS** — artifacts produced: `smart-city-core-1.0.0.jar`, `smart-city-gui.jar` (executable shaded JAR), `smart-city-web.war` |
 | GUI packaged as executable JAR with runtime deps | `smart-city-gui.jar` (5.4 MB) — manifest declares `Main-Class: com.smartcity.ui.Main`; bundles FlatLaf + PostgreSQL JDBC driver + BCrypt + smart-city-core |
 | Web packaged as deployable WAR | `smart-city-web.war` (7.5 MB) — bundles JSTL + BCrypt + PostgreSQL JDBC driver + smart-city-core; Servlet API is `provided` (supplied by Tomcat at runtime) |
@@ -207,5 +208,5 @@ This document maps every requirement from both college marking rubrics to the ac
 | **Web** | Problem Understanding & Solution Design | 8 | 8/8 | Section 2.1 — multi-module architecture + layered separation + security by design |
 | **Web** | Core Java Concepts | 10 | 10/10 | Section 2.2 — inherits all core Java concepts from the shared `smart-city-core` module |
 | **Web** | Database Integration (JDBC) | 8 | 8/8 | Section 2.3 — JDBC throughout; no ORM; env-var config; CRUD tests pass against H2 |
-| **Web** | Servlets & Web Integration | 7 | 7/7 | Section 2.4 — 7 genuine Servlets, 7 JSPs with c:out escaping, CSRF + auth + role filters, session-fixation protection, redirect-after-post |
+| **Web** | Servlets & Web Integration | 7 | 7/7 | Section 2.4 — 8 genuine Servlets, 8 JSPs with c:out escaping, CSRF + auth + role filters, session-fixation protection, redirect-after-post |
 | **TOTAL** | | **66** | **63/66** (+ 3 flagged for clarification) | |

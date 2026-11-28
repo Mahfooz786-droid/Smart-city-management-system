@@ -1,5 +1,9 @@
 package com.smartcity.web.controller;
 
+import com.smartcity.interfaces.AdminRepository;
+import com.smartcity.model.Administrator;
+import com.smartcity.security.PasswordHasher;
+import com.smartcity.service.AdminAuthService;
 import com.smartcity.util.SessionUser;
 import com.smartcity.web.util.SessionUtil;
 import jakarta.servlet.RequestDispatcher;
@@ -10,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -58,14 +63,34 @@ class LoginServletTest {
         verify(h.dispatcher).forward(h.req, h.resp);
     }
 
+    /** Stub repository so the servlet test needs no database. */
+    private static AdminRepository adminRepositoryWith(String username, String password) {
+        Administrator admin = new Administrator(1, username, "Administrator",
+                username + "@smartcity.local", PasswordHasher.hash(password));
+        return new AdminRepository() {
+            @Override public Optional<Administrator> findByUsername(String u) {
+                return username.equals(u) ? Optional.of(admin) : Optional.empty();
+            }
+            @Override public boolean existsAny() { return true; }
+            @Override public void save(Administrator a) { throw new UnsupportedOperationException(); }
+        };
+    }
+
+    private static LoginServlet servletWithAdmin(String username, String password) {
+        AdminAuthService auth = new AdminAuthService(adminRepositoryWith(username, password));
+        return new LoginServlet() {
+            @Override protected AdminAuthService adminAuth() { return auth; }
+        };
+    }
+
     @Test
     void post_adminLoginSuccess_rotatesSessionAndRedirects() throws Exception {
         Harness h = new Harness();
         when(h.req.getParameter("role")).thenReturn("admin");
-        when(h.req.getParameter("username")).thenReturn("admin");
-        when(h.req.getParameter("password")).thenReturn("admin123");
+        when(h.req.getParameter("username")).thenReturn("root.admin");
+        when(h.req.getParameter("password")).thenReturn("Adm1n!Bootstrap");
 
-        new LoginServlet().doPost(h.req, h.resp);
+        servletWithAdmin("root.admin", "Adm1n!Bootstrap").doPost(h.req, h.resp);
 
         verify(h.req).changeSessionId();
         SessionUser user = (SessionUser) h.sessionAttrs.get(SessionUtil.SESSION_KEY);
@@ -78,10 +103,10 @@ class LoginServletTest {
     void post_adminLoginFailure_rendersLoginJspWithError() throws Exception {
         Harness h = new Harness();
         when(h.req.getParameter("role")).thenReturn("admin");
-        when(h.req.getParameter("username")).thenReturn("admin");
+        when(h.req.getParameter("username")).thenReturn("root.admin");
         when(h.req.getParameter("password")).thenReturn("wrongpass");
 
-        new LoginServlet().doPost(h.req, h.resp);
+        servletWithAdmin("root.admin", "Adm1n!Bootstrap").doPost(h.req, h.resp);
 
         assertThat(h.reqAttrs.get("error")).isNotNull();
         verify(h.req).getRequestDispatcher("/WEB-INF/jsp/login.jsp");

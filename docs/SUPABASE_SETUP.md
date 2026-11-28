@@ -61,6 +61,10 @@ The app reads environment variables and never stores credentials in source.
 export DB_URL="jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require"
 export DB_USER="postgres.nvqfezxhlvesomgaqlbn"
 export DB_PASSWORD="your-supabase-db-password"
+
+# First-run administrator (only while the admins table is empty)
+export ADMIN_USERNAME="root.admin"
+export ADMIN_INITIAL_PASSWORD="at-least-12-chars-with-Upper-lower-digit-and-symbol"
 ```
 
 Conveniences built into `DatabaseConfig`:

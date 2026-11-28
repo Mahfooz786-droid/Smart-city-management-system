@@ -17,7 +17,7 @@ has been migrated from MySQL to **Supabase (PostgreSQL)**.
 
 | | Before | After |
 |---|---|---|
-| `mvn clean test` | 59 tests, green | **69 tests, green** (+1 opt-in live-DB test) |
+| `mvn clean test` | 59 tests, green | **82 tests, green** (+1 opt-in live-DB test) |
 | `/complaints` (admin & citizen) | **HTTP 500** | renders, filters, status updates |
 | `/services` (admin & citizen) | **HTTP 500** | renders |
 | Deployed WAR on Tomcat | **every DB page 500** (`No suitable driver`) | full CRUD verified |
@@ -100,7 +100,7 @@ and every flow was driven over HTTP with a real session, then read back out of t
 
 | Flow | Result |
 |---|---|
-| Admin login (`admin` / `admin123`) | 302 → dashboard |
+| Admin login (`root.admin` / `ADMIN_INITIAL_PASSWORD`) | 302 → dashboard |
 | Citizen self-registration (new account) | 302 → login; row present in `citizens` |
 | Citizen login + "My Complaints" | renders 2 own complaints only |
 | File a complaint | 302; row #6 present, status `Pending` |
@@ -193,7 +193,26 @@ with real sessions. **26 checks, 0 HTTP 500s, 0 invalid rows in the database.**
 
 ---
 
-## 8. Rating
+## 8. Review 1 follow-up — administrator accounts
+
+Review 1 asked for `JdbcAdminRepository`, no pre-filled credentials and a secure initial-password
+path. That is implemented and verified against the hosted project:
+
+- `AdminRepository` (interface) + `JdbcAdminRepository` (JDBC, `PreparedStatement`,
+  try-with-resources, `DatabaseException` wrapping) against the existing `admins` table.
+- `AdminAuthService` now loads the account by username and verifies the stored BCrypt hash — no
+  username, password or hash remains in the source.
+- `AdminBootstrap` provisions the first account from `ADMIN_USERNAME` / `ADMIN_INITIAL_PASSWORD`
+  (≥ 12 chars, upper + lower + digit + symbol), cost-12 BCrypt, and runs at startup in both
+  front-ends (`GuiContext.init`, `AdminBootstrapListener`).
+- Verified on the hosted database: fresh boot with no variables → deployment aborts with a clear
+  message; weak password → deployment aborts naming the policy; valid values → exactly one
+  `root.admin` row (`$2a$12$…`), login works, the old `admin` / `admin123` is rejected, and a
+  later restart without the password still boots.
+
+---
+
+## 9. Rating
 
 ### Java Web-Based rubric
 

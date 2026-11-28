@@ -6,10 +6,10 @@ package com.smartcity.model;
  * Administrator's {@code showRole()} / {@code login()} produce different
  * output from a {@link Citizen}'s.
  *
- * <p>Admin credentials in this project are intentionally hardcoded
- * ({@code admin / admin123}) to mirror the original Java project's
- * LoginFrame. A real deployment should hash + store admin credentials in
- * the database; see README "Known limitations".
+ * <p>Administrator credentials are stored in the {@code admins} table as a
+ * BCrypt hash and loaded through {@code AdminRepository}; the first account is
+ * provisioned once from {@code ADMIN_USERNAME} / {@code ADMIN_INITIAL_PASSWORD}
+ * by {@code AdminBootstrap}. No credential is compiled into the source.
  */
 public class Administrator extends Person {
 

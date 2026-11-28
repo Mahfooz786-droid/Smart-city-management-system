@@ -56,11 +56,11 @@
 
             <div class="field">
                 <label for="password-input">Password</label>
-                <input id="password-input" type="password" name="password" placeholder="admin123" autocomplete="current-password" required>
+                <input id="password-input" type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
             </div>
 
             <button type="submit" class="btn-primary">Sign In</button>
-            <p class="hint">Demo Admin: <code>admin / admin123</code> &middot; Citizen: <code>aarav@example.com / password1</code></p>
+            <p class="hint">Citizen demo: <code>aarav@example.com / password1</code> &middot; Administrators sign in with the account created on first run</p>
             <p class="auth-alt">New citizen? <a href="${pageContext.request.contextPath}/register">Create a citizen account</a></p>
         </form>
     </div>
@@ -84,7 +84,7 @@ function updateRole() {
 
     document.getElementById('lbl-admin').classList.toggle('selected', isAdmin);
     document.getElementById('lbl-citizen').classList.toggle('selected', !isAdmin);
-    document.getElementById('password-input').placeholder = isAdmin ? 'admin123' : 'Your password';
+    document.getElementById('password-input').placeholder = isAdmin ? 'Administrator password' : 'Your password';
 }
 updateRole();
 </script>

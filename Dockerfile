@@ -6,7 +6,8 @@
 # This image runs on any Docker host (Render, Railway, Fly.io, Koyeb, a VPS).
 #
 #   docker build -t smart-city .
-#   docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... smart-city
+#   docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... \
+#     -e ADMIN_USERNAME=root.admin -e ADMIN_INITIAL_PASSWORD=... smart-city
 # ---------------------------------------------------------------------------
 
 # ---- stage 1: build the WAR with Maven ----
@@ -32,7 +33,8 @@ COPY --from=build /src/smart-city-web/target/smart-city-web.war /usr/local/tomca
 COPY docker/entrypoint.sh /usr/local/bin/smartcity-entrypoint
 RUN chmod +x /usr/local/bin/smartcity-entrypoint
 
-# DB_URL / DB_USER / DB_PASSWORD are supplied by the host at runtime.
+# DB_URL / DB_USER / DB_PASSWORD / ADMIN_USERNAME / ADMIN_INITIAL_PASSWORD are
+# supplied by the host at runtime.
 # Nothing sensitive is baked into the image.
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/smartcity-entrypoint"]

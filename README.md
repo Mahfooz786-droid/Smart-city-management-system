@@ -89,14 +89,14 @@ The submission satisfies **both** college rubrics — the **Java GUI-Based rubri
    │       smart-city-gui        │              │       smart-city-web         │
    │  (Java Swing desktop, JAR)  │              │  (Jakarta Servlet 6, WAR)    │
    ├─────────────────────────────┤              ├──────────────────────────────┤
-   │ ui/  Main (launcher)        │              │ controller/  6 Servlets     │
+   │ ui/  Main (launcher)        │              │ controller/  8 Servlets     │
    │       LoginFrame (admin)    │              │ filter/      AuthFilter     │
    │       CitizenLoginFrame     │              │              CSRFFilter     │
    │       DashboardFrame        │              │ util/        SessionUtil      │
    │       CitizenDashboardFrame │              │              CSRFUtil        │
    │       UITheme (design sys)  │              │              WebContext      │
    │       GuiContext (wiring)   │              │ webapp/WEB-INF/             │
-   │                             │              │   jsp/ (7 JSPs with c:out)   │
+   │                             │              │   jsp/ (8 JSPs with c:out)   │
    │                             │              │   web.xml (servlets+filters) │
    │                             │              │   css/style.css              │
    └─────────────────────────────┘              └──────────────────────────────┘
@@ -164,9 +164,13 @@ The `seed.sql` file creates 5 demo citizens (with BCrypt-hashed passwords), 5 co
 
 ### Demo credentials
 
+**Administrators:** there is no admin account in `seed.sql` and no credential in the source. The
+first administrator is created once, at startup, from `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD`
+(see §7). Every later start reuses that account.
+
 | Role   | Username / Email        | Password    |
 |--------|-------------------------|-------------|
-| Admin  | `admin`                 | `admin123`  |
+| Admin  | your `ADMIN_USERNAME`   | your `ADMIN_INITIAL_PASSWORD` (min 12 chars, upper/lower/digit/symbol) |
 | Citizen | `aarav@example.com`   | `password1` |
 | Citizen | `priya@example.com`   | `password2` |
 | Citizen | `rahul@example.com`   | `password3` |
@@ -184,6 +188,8 @@ The `DatabaseConfig` class reads from environment variables. **No credentials ar
 | `DB_URL` / `SUPABASE_DB_URL` | recommended (falls back to `jdbc:postgresql://localhost:5432/smart_city?sslmode=prefer`) | `jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require` |
 | `DB_USER` / `SUPABASE_DB_USER` | recommended (falls back to `postgres`) | `postgres.nvqfezxhlvesomgaqlbn` |
 | `DB_PASSWORD` / `SUPABASE_DB_PASSWORD` | recommended (falls back to empty) | the Supabase database password |
+| `ADMIN_USERNAME` | **first run only** (ignored once an administrator exists) | `root.admin` |
+| `ADMIN_INITIAL_PASSWORD` | **first run only** — must be ≥ 12 chars with upper case, lower case, digit and symbol | a passphrase you keep in your password manager |
 
 Two conveniences are built in:
 
@@ -192,12 +198,32 @@ Two conveniences are built in:
 
 Copy `.env.example` to `.env` and fill it in, or export the variables directly.
 
+### First-run administrator setup
+
+`AdminBootstrap` runs at startup in **both** front-ends (gui: `GuiContext.init`, web:
+`AdminBootstrapListener`). It never stores a plaintext password and never logs one.
+
+1. `admins` is empty → `ADMIN_USERNAME` + `ADMIN_INITIAL_PASSWORD` are read, the password is checked
+   against the policy, BCrypt-hashed at cost 12 and inserted.
+2. `admins` already has a row → nothing happens; the two variables are not needed any more.
+3. Missing variable or weak password → **startup fails** with a message such as
+   `ADMIN_INITIAL_PASSWORD is too weak: it must be at least 12 characters with an uppercase letter,
+   a lowercase letter, a digit and a symbol.` (The web app refuses to deploy; the GUI shows the same
+   text in a dialog and exits.)
+
+```bash
+export ADMIN_USERNAME="root.admin"
+export ADMIN_INITIAL_PASSWORD="$(openssl rand -base64 18)"
+```
+
 For Tomcat, set these in `$CATALINA_BASE/bin/setenv.sh`:
 
 ```bash
 export DB_URL="jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require"
 export DB_USER="postgres.nvqfezxhlvesomgaqlbn"
 export DB_PASSWORD="your-supabase-db-password"
+export ADMIN_USERNAME="root.admin"
+export ADMIN_INITIAL_PASSWORD="your-strong-initial-password"
 ```
 
 For the GUI, set them in the shell before launching the JAR:
@@ -233,7 +259,7 @@ mvn -pl smart-city-core test -Dtest=ComplaintProcessingConcurrencyTest
 ```
 
 **Verified build status (Review 2 submission):**
-- `mvn clean test` → `BUILD SUCCESS`, **69 tests executed** (56 in `smart-city-core` + 13 in `smart-city-web`), 0 failures, 0 errors. One further test — `PostgresConnectivityTest` — is opt-in and reported as skipped unless a real database URL is supplied.
+- `mvn clean test` → `BUILD SUCCESS`, **82 tests executed** (69 in `smart-city-core` + 13 in `smart-city-web`), 0 failures, 0 errors. One further test — `PostgresConnectivityTest` — is opt-in and reported as skipped unless a real database URL is supplied.
 - `mvn -pl smart-city-core test -Dtest=PostgresConnectivityTest -Dtest.db.postgres.url=...` → `BUILD SUCCESS` against a live PostgreSQL 16 instance: schema + seed apply, identity columns continue past the seeded ids, `ON DELETE CASCADE` removes dependent rows, and `v_complaint_summary` resolves.
 - **End-to-end web run verified** against PostgreSQL 16 with Tomcat 10.1.34: login (admin + citizen), self-registration, complaint filing, feedback submission, batch triage and status update all wrote to the database (verified with `psql`).
 - `mvn clean package` → `BUILD SUCCESS`, artifacts produced:
@@ -348,7 +374,11 @@ Tomcat auto-deploys the WAR on startup. The application's `welcome-file` is `log
 
 ## 14. Known Limitations
 
-1. **Admin credentials are hardcoded in `AdminAuthService.java`.** This preserves backward compatibility with the original project's `LoginFrame` (admin / admin123). The hash is BCrypt, not plaintext, but the credentials are still in source code. The `admins` table in `schema.sql` is provided as a placeholder; migrating admin accounts to the database requires implementing a `JdbcAdminRepository` and swapping `AdminAuthService`'s internals. The migration point is documented in `AdminAuthService.java` itself.
+1. ~~**Admin credentials are hardcoded in `AdminAuthService.java`.**~~ **RESOLVED (Review 1 feedback).**
+   Administrators now live in the `admins` table: `AdminRepository` + `JdbcAdminRepository` load the
+   account, `AdminAuthService` verifies the BCrypt hash, and `AdminBootstrap` creates the first
+   account once from `ADMIN_USERNAME` / `ADMIN_INITIAL_PASSWORD`. No username, password or hash is
+   compiled into the source any more, and there is no demo admin row in the seed data.
 2. **The original `Smart-city-management-system` project is preserved on the `main` branch as `legacy-project/`, and it contains a hardcoded MySQL password (`Mahfooz@786`) in `src/com/smartcity/dao/DatabaseConnection.java`.** This credential is exposed in that branch's Git history. **You MUST rotate this MySQL password immediately** (or delete the `main` branch). The Maven project on this branch contains no such credential — it reads everything from environment variables.
 3. **No HTTPS enforcement in the web module.** The `web.xml` sets `<secure>false</secure>` on the session cookie. Set this to `true` once Tomcat is fronted by HTTPS (or use Tomcat's `RemoteIpValve` + a reverse proxy).
 4. **No pagination on admin list views.** The current `/citizens` and `/feedback` JSPs render every row in one page. For datasets beyond a few thousand rows this would need pagination + server-side sorting.

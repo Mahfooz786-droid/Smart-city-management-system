@@ -23,13 +23,17 @@ environment variables, done.
    - `DB_URL` = `jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require`
    - `DB_USER` = `postgres.nvqfezxhlvesomgaqlbn`
    - `DB_PASSWORD` = the Supabase database password
+   - `ADMIN_USERNAME` = the first administrator's login name (e.g. `root.admin`)
+   - `ADMIN_INITIAL_PASSWORD` = ≥ 12 chars with upper case, lower case, digit and symbol. Used
+     **only while the `admins` table is empty**; the app creates the account on first boot and the
+     variable can be removed afterwards.
 3. **Apply** → first build ≈ 3–4 minutes → you get
    `https://smart-city-<id>.onrender.com/login`.
 
 ### Railway
 
 `railway.app` → **New Project → Deploy from GitHub repo** → it detects the
-`Dockerfile`; add the same three variables under **Variables**.
+`Dockerfile`; add the same five variables under **Variables**.
 
 ### Fly.io / Koyeb / any VPS
 

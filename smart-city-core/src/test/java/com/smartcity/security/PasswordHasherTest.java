@@ -42,8 +42,9 @@ class PasswordHasherTest {
     }
 
     @Test
-    void verifiesSeedAdminHash() {
-        String adminHash = "$2a$12$GuoZqFBO.9S.YtcNXlH74u0FkOuypZBlC0DYOml3WyIEX.cz5Bpqq";
-        assertThat(PasswordHasher.verify("admin123", adminHash)).isTrue();
+    void hashesAreVerifiableAndRejectWrongPassword() {
+        String hash = PasswordHasher.hash("Adm1n!Bootstrap");
+        assertThat(PasswordHasher.verify("Adm1n!Bootstrap", hash)).isTrue();
+        assertThat(PasswordHasher.verify("Adm1n!BootstraP", hash)).isFalse();
     }
 }

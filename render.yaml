@@ -15,3 +15,7 @@ services:
         sync: false          # postgres.nvqfezxhlvesomgaqlbn
       - key: DB_PASSWORD
         sync: false          # Supabase database password
+      - key: ADMIN_USERNAME
+        sync: false          # first-run administrator login name, e.g. root.admin
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false          # >= 12 chars, upper + lower + digit + symbol; only used while admins is empty

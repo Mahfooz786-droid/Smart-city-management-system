@@ -6,6 +6,10 @@
 --     psql "$SUPABASE_DB_URL" -f database/seed.sql
 --     (or paste into the Supabase SQL Editor)
 --
+-- NOTE: no administrator row is seeded. The first admin is provisioned at
+-- startup from ADMIN_USERNAME / ADMIN_INITIAL_PASSWORD (see AdminBootstrap),
+-- so this file can be committed to a public repository safely.
+--
 -- All passwords below are BCrypt hashes (cost = 12). The plaintext passwords
 -- are listed here ONLY for local development convenience — DO NOT store
 -- plaintext passwords in any production deployment.

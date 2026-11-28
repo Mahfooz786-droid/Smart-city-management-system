@@ -33,11 +33,15 @@ public final class WebContext {
         return services;
     }
 
+    /**
+     * Administrator authentication, backed by the {@code admins} table through
+     * the shared {@link ServiceFactory}. No credentials live in this module.
+     */
     public static AdminAuthService adminAuth() {
         if (adminAuth == null) {
             synchronized (WebContext.class) {
                 if (adminAuth == null) {
-                    adminAuth = new AdminAuthService();
+                    adminAuth = services().adminAuthService();
                 }
             }
         }

@@ -7,6 +7,13 @@
 
     <display-name>Smart City Management System</display-name>
 
+    <!-- Provisions the first administrator from ADMIN_USERNAME /
+         ADMIN_INITIAL_PASSWORD on a fresh database; fails startup when the
+         password is missing or weak. See AdminBootstrap. -->
+    <listener>
+        <listener-class>com.smartcity.web.util.AdminBootstrapListener</listener-class>
+    </listener>
+
     <!-- ================================================================== -->
     <!-- Servlet declarations                                                -->
     <!-- ================================================================== -->

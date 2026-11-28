@@ -2,6 +2,8 @@ package com.smartcity.ui;
 
 import com.formdev.flatlaf.FlatIntelliJLaf;
 import com.smartcity.config.DatabaseConfig;
+import com.smartcity.exception.AdminSetupException;
+import com.smartcity.exception.DatabaseException;
 
 import javax.swing.*;
 import java.awt.*;
@@ -26,8 +28,19 @@ public class Main {
             catch (Exception ignore) {}
         }
 
-        // Initialise shared context with DB config from env vars.
-        GuiContext.init(new DatabaseConfig());
+        // Initialise shared context with DB config from env vars. On a fresh
+        // database this also provisions the first administrator from
+        // ADMIN_USERNAME / ADMIN_INITIAL_PASSWORD; a missing or weak value must
+        // stop startup with a readable message rather than a stack trace.
+        try {
+            GuiContext.init(new DatabaseConfig());
+        } catch (AdminSetupException | DatabaseException ex) {
+            JOptionPane.showMessageDialog(null,
+                    ex.getMessage(),
+                    "Smart City - startup aborted", JOptionPane.ERROR_MESSAGE);
+            System.err.println("Startup aborted: " + ex.getMessage());
+            System.exit(1);
+        }
 
         SwingUtilities.invokeLater(Main::showLauncher);
     }
